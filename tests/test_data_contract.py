@@ -4,9 +4,14 @@ Data Contract 검증 테스트.
 CI(GitHub Actions)에서 매번 실행되어, 서울시 API의 정상/비정상 payload를
 fixture로 만들어 ingestion/data_contract.py가 의도대로 판정하는지 확인한다.
 """
+import sys
+from pathlib import Path
+
 import pytest
 
-from ingestion.data_contract import (
+sys.path.append(str(Path(__file__).resolve().parent.parent / "ingestion"))
+
+from data_contract import (  # noqa: E402
     ContractResult,
     ContractViolation,
     validate_batch,
