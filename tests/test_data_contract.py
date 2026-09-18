@@ -1,0 +1,97 @@
+"""
+Data Contract 검증 테스트.
+
+CI(GitHub Actions)에서 매번 실행되어, 서울시 API의 정상/비정상 payload를
+fixture로 만들어 ingestion/data_contract.py가 의도대로 판정하는지 확인한다.
+"""
+import pytest
+
+from ingestion.data_contract import (
+    ContractResult,
+    ContractViolation,
+    validate_batch,
+    validate_station,
+)
+
+VALID_PAYLOAD = {
+    "stationId": "ST-1",
+    "stationName": "테스트 대여소",
+    "stationLatitude": 37.5665,
+    "stationLongitude": 126.9780,
+    "rackTotCnt": "10",
+    "parkingBikeTotCnt": "5",
+    "shared": "50.0",
+}
+
+
+def test_valid_payload_passes():
+    """정상 payload는 VALID로 통과해야 한다."""
+    result, model, new_fields = validate_station(VALID_PAYLOAD)
+    assert result == ContractResult.VALID
+    assert model is not None
+    assert new_fields == []
+
+
+def test_missing_required_field_is_rejected():
+    """필수 필드(stationId)가 아예 없으면 MISSING_FIELD로 차단해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    del payload["stationId"]
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "MISSING_FIELD"
+    assert exc_info.value.field_name == "stationId"
+
+
+def test_type_mismatch_is_rejected():
+    """rackTotCnt는 문자열이어야 하는데 숫자가 오면 TYPE_MISMATCH로 차단해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["rackTotCnt"] = 10  # 문자열이 아니라 정수
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "TYPE_MISMATCH"
+    assert exc_info.value.field_name == "rackTotCnt"
+
+
+def test_unexpected_new_field_is_additive_change_and_passes():
+    """계약에 없는 새 필드가 추가되어도, 필수 필드가 다 있으면 통과시키되
+    ADDITIVE_CHANGE로 분류해 관측 가능하게 해야 한다 (전체 차단은 과도함)."""
+    payload = dict(VALID_PAYLOAD)
+    payload["bikeType"] = "electric"  # 계약에 없는 새 필드
+
+    result, model, new_fields = validate_station(payload)
+
+    assert result == ContractResult.ADDITIVE_CHANGE
+    assert model is not None  # 통과는 시킴
+    assert "bikeType" in new_fields
+
+
+def test_null_value_is_rejected_distinctly_from_missing():
+    """필드가 존재하되 값이 null이면, missing과는 다른 NULL_VALUE로 구분해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["stationId"] = None
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NULL_VALUE"
+    assert exc_info.value.field_name == "stationId"
+
+
+def test_validate_batch_isolates_violations_per_record():
+    """배치 안에 위반 레코드가 섞여 있어도, 정상 레코드는 영향받지 않고
+    개별적으로 분리되어야 한다 (레코드 단위 격리)."""
+    good = dict(VALID_PAYLOAD)
+    bad = dict(VALID_PAYLOAD)
+    bad["stationId"] = None
+    bad["stationName"] = "bad-station"
+
+    result = validate_batch([good, bad])
+
+    assert result["total"] == 2
+    assert result["valid_count"] == 1
+    assert result["violation_count"] == 1
+    assert result["violations"][0]["violation_type"] == "NULL_VALUE"

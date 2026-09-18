@@ -1,0 +1,2720 @@
+{
+  "rentBikeStatus": {
+    "list_total_count": 301,
+    "RESULT": {
+      "CODE": "INFO-000",
+      "MESSAGE": "정상 처리되었습니다"
+    },
+    "row": [
+      {
+        "stationId": "ST-1",
+        "stationName": "1. 용산구 도서관 앞",
+        "stationLatitude": 37.546802,
+        "stationLongitude": 126.978096,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "16",
+        "shared": "64.0"
+      },
+      {
+        "stationId": "ST-2",
+        "stationName": "2. 용산구 공원 입구",
+        "stationLatitude": 37.524736,
+        "stationLongitude": 126.974127,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-3",
+        "stationName": "3. 마포구 시장 입구",
+        "stationLatitude": 37.565857,
+        "stationLongitude": 126.914603,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "20",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-4",
+        "stationName": "4. 마포구 주민센터 앞",
+        "stationLatitude": 37.543908,
+        "stationLongitude": 126.898278,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-5",
+        "stationName": "5. 마포구 도서관 앞",
+        "stationLatitude": 37.559938,
+        "stationLongitude": 126.896413,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "14",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-6",
+        "stationName": "6. 송파구 초등학교 앞",
+        "stationLatitude": 37.520998,
+        "stationLongitude": 127.104093,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-7",
+        "stationName": "7. 성동구 시장 입구",
+        "stationLatitude": 37.576909,
+        "stationLongitude": 127.045012,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "29",
+        "shared": "96.7"
+      },
+      {
+        "stationId": "ST-8",
+        "stationName": "8. 종로구 사거리",
+        "stationLatitude": 37.55409,
+        "stationLongitude": 126.981926,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "9",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-9",
+        "stationName": "9. 영등포구 시장 입구",
+        "stationLatitude": 37.521861,
+        "stationLongitude": 126.914622,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-10",
+        "stationName": "10. 마포구 사거리",
+        "stationLatitude": 37.555099,
+        "stationLongitude": 126.927814,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "1",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-11",
+        "stationName": "11. 서대문구 시장 입구",
+        "stationLatitude": 37.584278,
+        "stationLongitude": 126.94794,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "17",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-12",
+        "stationName": "12. 성동구 아파트 정문",
+        "stationLatitude": 37.556603,
+        "stationLongitude": 127.055263,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-13",
+        "stationName": "13. 영등포구 공원 입구",
+        "stationLatitude": 37.506838,
+        "stationLongitude": 126.894898,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "3",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-14",
+        "stationName": "14. 용산구 공원 입구",
+        "stationLatitude": 37.530497,
+        "stationLongitude": 126.978127,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "6",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-15",
+        "stationName": "15. 강남구 시장 입구",
+        "stationLatitude": 37.493694,
+        "stationLongitude": 127.047202,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "3",
+        "shared": "12.0"
+      },
+      {
+        "stationId": "ST-16",
+        "stationName": "16. 마포구 초등학교 앞",
+        "stationLatitude": 37.576216,
+        "stationLongitude": 126.889385,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "9",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-17",
+        "stationName": "17. 강남구 시장 입구",
+        "stationLatitude": 37.500978,
+        "stationLongitude": 127.009284,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "20",
+        "shared": "66.7"
+      },
+      {
+        "stationId": "ST-18",
+        "stationName": "18. 강남구 사거리",
+        "stationLatitude": 37.478283,
+        "stationLongitude": 127.032013,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "8",
+        "shared": "32.0"
+      },
+      {
+        "stationId": "ST-19",
+        "stationName": "19. 성동구 시장 입구",
+        "stationLatitude": 37.546905,
+        "stationLongitude": 127.040009,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "1",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-20",
+        "stationName": "20. 송파구 역 1번출구",
+        "stationLatitude": 37.509368,
+        "stationLongitude": 127.103928,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "11",
+        "shared": "36.7"
+      },
+      {
+        "stationId": "ST-21",
+        "stationName": "21. 용산구 공원 입구",
+        "stationLatitude": 37.53769,
+        "stationLongitude": 126.982932,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "5",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-22",
+        "stationName": "22. 송파구 사거리",
+        "stationLatitude": 37.524077,
+        "stationLongitude": 127.123416,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "5",
+        "shared": "33.3"
+      },
+      {
+        "stationId": "ST-23",
+        "stationName": "23. 송파구 시장 입구",
+        "stationLatitude": 37.49764,
+        "stationLongitude": 127.087696,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "19",
+        "shared": "76.0"
+      },
+      {
+        "stationId": "ST-24",
+        "stationName": "24. 영등포구 역 1번출구",
+        "stationLatitude": 37.516607,
+        "stationLongitude": 126.905893,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "30",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-25",
+        "stationName": "25. 서대문구 초등학교 앞",
+        "stationLatitude": 37.57874,
+        "stationLongitude": 126.937603,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "19",
+        "shared": "76.0"
+      },
+      {
+        "stationId": "ST-26",
+        "stationName": "26. 영등포구 공원 입구",
+        "stationLatitude": 37.528775,
+        "stationLongitude": 126.910396,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "-3",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-27",
+        "stationName": "27. 영등포구 초등학교 앞",
+        "stationLatitude": 37.536359,
+        "stationLongitude": 126.879066,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "6",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-28",
+        "stationName": "28. 서대문구 도서관 앞",
+        "stationLatitude": 37.560964,
+        "stationLongitude": 126.928078,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "1",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-29",
+        "stationName": "29. 강남구 주민센터 앞",
+        "stationLatitude": 37.513538,
+        "stationLongitude": 127.04682,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "4",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-30",
+        "stationName": "30. 강남구 역 1번출구",
+        "stationLatitude": 37.514308,
+        "stationLongitude": 127.035639,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-31",
+        "stationName": "31. 마포구 역 1번출구",
+        "stationLatitude": 37.539293,
+        "stationLongitude": 126.891291,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "20",
+        "shared": "66.7"
+      },
+      {
+        "stationId": "ST-32",
+        "stationName": "32. 성동구 아파트 정문",
+        "stationLatitude": 37.546311,
+        "stationLongitude": 127.038544,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "2",
+        "shared": "13.3"
+      },
+      {
+        "stationId": "ST-33",
+        "stationName": "33. 마포구 공원 입구",
+        "stationLatitude": 37.539697,
+        "stationLongitude": 126.907531,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "11",
+        "shared": "55.0"
+      },
+      {
+        "stationId": "ST-34",
+        "stationName": "34. 영등포구 시장 입구",
+        "stationLatitude": 37.529312,
+        "stationLongitude": 126.901298,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-35",
+        "stationName": "35. 서대문구 시장 입구",
+        "stationLatitude": 37.583455,
+        "stationLongitude": 126.920008,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-36",
+        "stationName": "36. 영등포구 초등학교 앞",
+        "stationLatitude": 37.519606,
+        "stationLongitude": 126.91367,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "23",
+        "shared": "92.0"
+      },
+      {
+        "stationId": "ST-37",
+        "stationName": "37. 용산구 도서관 앞",
+        "stationLatitude": 37.515951,
+        "stationLongitude": 127.000508,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "17",
+        "shared": "68.0"
+      },
+      {
+        "stationId": "ST-38",
+        "stationName": "38. 마포구 초등학교 앞",
+        "stationLatitude": 37.555538,
+        "stationLongitude": 126.897809,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "2",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-39",
+        "stationName": "39. 영등포구 도서관 앞",
+        "stationLatitude": 37.543219,
+        "stationLongitude": 126.886533,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "21",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-40",
+        "stationName": "40. 마포구 아파트 정문",
+        "stationLatitude": 37.563425,
+        "stationLongitude": 126.896703,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "4",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-41",
+        "stationName": "41. 강남구 아파트 정문",
+        "stationLatitude": "0",
+        "stationLongitude": "0",
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "15",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-42",
+        "stationName": "42. 성동구 사거리",
+        "stationLatitude": 37.57554,
+        "stationLongitude": 127.053269,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "25",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-43",
+        "stationName": "43. 송파구 시장 입구",
+        "stationLatitude": 37.502896,
+        "stationLongitude": 127.091182,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "10",
+        "shared": "66.7"
+      },
+      {
+        "stationId": "ST-44",
+        "stationName": "44. 종로구 역 1번출구",
+        "stationLatitude": 37.585774,
+        "stationLongitude": 126.963913,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-45",
+        "stationName": "45. 용산구 초등학교 앞",
+        "stationLatitude": 37.527902,
+        "stationLongitude": 126.991299,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "13",
+        "shared": "86.7"
+      },
+      {
+        "stationId": "ST-46",
+        "stationName": "46. 종로구 도서관 앞",
+        "stationLatitude": 37.586049,
+        "stationLongitude": 126.970525,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "2",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-47",
+        "stationName": "47. 마포구 초등학교 앞",
+        "stationLatitude": 37.548661,
+        "stationLongitude": 126.920261,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "11",
+        "shared": "36.7"
+      },
+      {
+        "stationId": "ST-48",
+        "stationName": "48. 마포구 공원 입구",
+        "stationLatitude": 37.543897,
+        "stationLongitude": 126.919369,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "14",
+        "shared": "56.0"
+      },
+      {
+        "stationId": "ST-49",
+        "stationName": "49. 성동구 사거리",
+        "stationLatitude": 37.582661,
+        "stationLongitude": 127.021312,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "1",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-50",
+        "stationName": "50. 영등포구 아파트 정문",
+        "stationLatitude": 37.514322,
+        "stationLongitude": 126.909254,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "10",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-51",
+        "stationName": "51. 성동구 공원 입구",
+        "stationLatitude": 37.564694,
+        "stationLongitude": 127.018147,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-52",
+        "stationName": "52. 송파구 초등학교 앞",
+        "stationLatitude": 37.522392,
+        "stationLongitude": 127.106617,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "17",
+        "shared": "85.0"
+      },
+      {
+        "stationId": "ST-53",
+        "stationName": "53. 강남구 시장 입구",
+        "stationLatitude": 37.494319,
+        "stationLongitude": 127.043306,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "2",
+        "shared": "13.3"
+      },
+      {
+        "stationId": "ST-54",
+        "stationName": "54. 서대문구 공원 입구",
+        "stationLatitude": 37.566975,
+        "stationLongitude": 126.952293,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "14",
+        "shared": "56.0"
+      },
+      {
+        "stationId": "ST-55",
+        "stationName": "55. 마포구 시장 입구",
+        "stationLatitude": 37.562407,
+        "stationLongitude": 126.908706,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "18",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-56",
+        "stationName": "56. 종로구 도서관 앞",
+        "stationLatitude": 37.592193,
+        "stationLongitude": 126.963359,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "20",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-57",
+        "stationName": "57. 영등포구 사거리",
+        "stationLatitude": 37.54562,
+        "stationLongitude": 126.915394,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "12",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-58",
+        "stationName": "58. 종로구 초등학교 앞",
+        "stationLatitude": 37.573089,
+        "stationLongitude": 126.960885,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-59",
+        "stationName": "59. 종로구 시장 입구",
+        "stationLatitude": 37.58969,
+        "stationLongitude": 126.968132,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "15",
+        "shared": "75.0"
+      },
+      {
+        "stationId": "ST-60",
+        "stationName": "60. 영등포구 시장 입구",
+        "stationLatitude": 37.527725,
+        "stationLongitude": 126.903763,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-61",
+        "stationName": "61. 강남구 도서관 앞",
+        "stationLatitude": 37.51573,
+        "stationLongitude": 127.027303,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "14",
+        "shared": "93.3"
+      },
+      {
+        "stationId": "ST-62",
+        "stationName": "62. 영등포구 사거리",
+        "stationLatitude": 37.528751,
+        "stationLongitude": 126.909546,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "16",
+        "shared": "64.0"
+      },
+      {
+        "stationId": "ST-63",
+        "stationName": "63. 강남구 초등학교 앞",
+        "stationLatitude": 37.516091,
+        "stationLongitude": 127.042403,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "12",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-64",
+        "stationName": "64. 송파구 초등학교 앞",
+        "stationLatitude": 37.51742,
+        "stationLongitude": 127.093839,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "8",
+        "shared": "53.3"
+      },
+      {
+        "stationId": "ST-65",
+        "stationName": "65. 영등포구 역 1번출구",
+        "stationLatitude": 37.50751,
+        "stationLongitude": 126.915076,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "12",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-66",
+        "stationName": "66. 서대문구 주민센터 앞",
+        "stationLatitude": 37.586739,
+        "stationLongitude": 126.919436,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "2",
+        "shared": "8.0"
+      },
+      {
+        "stationId": "ST-67",
+        "stationName": "67. 용산구 시장 입구",
+        "stationLatitude": 37.522451,
+        "stationLongitude": 126.990221,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "8",
+        "shared": "32.0"
+      },
+      {
+        "stationId": "ST-68",
+        "stationName": "68. 종로구 시장 입구",
+        "stationLatitude": 37.565589,
+        "stationLongitude": 126.967058,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "16",
+        "shared": "64.0"
+      },
+      {
+        "stationId": "ST-69",
+        "stationName": "69. 마포구 초등학교 앞",
+        "stationLatitude": 37.537725,
+        "stationLongitude": 126.894821,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-70",
+        "stationName": "70. 마포구 초등학교 앞",
+        "stationLatitude": 37.546079,
+        "stationLongitude": 126.908553,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "11",
+        "shared": "55.0"
+      },
+      {
+        "stationId": "ST-71",
+        "stationName": "71. 용산구 주민센터 앞",
+        "stationLatitude": 37.522622,
+        "stationLongitude": 126.978409,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "19",
+        "shared": "63.3"
+      },
+      {
+        "stationId": "ST-72",
+        "stationName": "72. 서대문구 역 1번출구",
+        "stationLatitude": 37.575636,
+        "stationLongitude": 126.937974,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "20",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-73",
+        "stationName": "73. 강남구 사거리",
+        "stationLatitude": 37.486634,
+        "stationLongitude": 127.016247,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "20",
+        "shared": "66.7"
+      },
+      {
+        "stationId": "ST-74",
+        "stationName": "74. 강남구 사거리",
+        "stationLatitude": 37.490535,
+        "stationLongitude": 127.0202,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "5",
+        "shared": "25.0"
+      },
+      {
+        "stationId": "ST-75",
+        "stationName": "75. 송파구 사거리",
+        "stationLatitude": 37.499857,
+        "stationLongitude": 127.095374,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "3",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-76",
+        "stationName": "76. 영등포구 초등학교 앞",
+        "stationLatitude": 37.523792,
+        "stationLongitude": 126.913948,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "3",
+        "shared": "12.0"
+      },
+      {
+        "stationId": "ST-77",
+        "stationName": "77. 강남구 사거리",
+        "stationLatitude": 37.505309,
+        "stationLongitude": 127.00831,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "20",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-78",
+        "stationName": "78. 송파구 아파트 정문",
+        "stationLatitude": 37.522688,
+        "stationLongitude": 127.111186,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "3",
+        "shared": "15.0"
+      },
+      {
+        "stationId": "ST-79",
+        "stationName": "79. 종로구 사거리",
+        "stationLatitude": 37.557147,
+        "stationLongitude": 126.960897,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-80",
+        "stationName": "80. 용산구 공원 입구",
+        "stationLatitude": 37.517198,
+        "stationLongitude": 126.9774,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "5",
+        "shared": "33.3"
+      },
+      {
+        "stationId": "ST-81",
+        "stationName": "81. 강남구 초등학교 앞",
+        "stationLatitude": 37.480378,
+        "stationLongitude": 127.04566,
+        "rackTotCnt": "",
+        "parkingBikeTotCnt": "9",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-82",
+        "stationName": "82. 용산구 주민센터 앞",
+        "stationLatitude": 37.528235,
+        "stationLongitude": 126.987558,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-83",
+        "stationName": "83. 종로구 시장 입구",
+        "stationLatitude": 37.55343,
+        "stationLongitude": 126.987441,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "11",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-84",
+        "stationName": "84. 송파구 공원 입구",
+        "stationLatitude": 37.508883,
+        "stationLongitude": 127.100608,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "14",
+        "shared": "56.0"
+      },
+      {
+        "stationId": "ST-85",
+        "stationName": "85. 송파구 공원 입구",
+        "stationLatitude": 37.526194,
+        "stationLongitude": 127.098748,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "8",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-86",
+        "stationName": "86. 영등포구 시장 입구",
+        "stationLatitude": 37.514038,
+        "stationLongitude": 126.899685,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "19",
+        "shared": "63.3"
+      },
+      {
+        "stationId": "ST-87",
+        "stationName": "87. 종로구 초등학교 앞",
+        "stationLatitude": 37.582677,
+        "stationLongitude": 126.99052,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "3",
+        "shared": "15.0"
+      },
+      {
+        "stationId": "ST-88",
+        "stationName": "88. 서대문구 공원 입구",
+        "stationLatitude": 37.586892,
+        "stationLongitude": 126.947491,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "17",
+        "shared": "85.0"
+      },
+      {
+        "stationId": "ST-89",
+        "stationName": "89. 강남구 시장 입구",
+        "stationLatitude": 37.480722,
+        "stationLongitude": 127.021269,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "5",
+        "shared": "33.3"
+      },
+      {
+        "stationId": "ST-90",
+        "stationName": "90. 용산구 주민센터 앞",
+        "stationLatitude": 37.552223,
+        "stationLongitude": 127.006608,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-91",
+        "stationName": "91. 마포구 사거리",
+        "stationLatitude": 37.549813,
+        "stationLongitude": 126.91499,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "9",
+        "shared": "45.0"
+      },
+      {
+        "stationId": "ST-92",
+        "stationName": "92. 강남구 주민센터 앞",
+        "stationLatitude": 37.517895,
+        "stationLongitude": 127.033291,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "16",
+        "shared": "64.0"
+      },
+      {
+        "stationId": "ST-93",
+        "stationName": "93. 영등포구 시장 입구",
+        "stationLatitude": 37.510991,
+        "stationLongitude": 126.880622,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-94",
+        "stationName": "94. 송파구 초등학교 앞",
+        "stationLatitude": 37.51469,
+        "stationLongitude": 127.116252,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "12",
+        "shared": "48.0"
+      },
+      {
+        "stationId": "ST-95",
+        "stationName": "95. 서대문구 역 1번출구",
+        "stationLatitude": 37.569135,
+        "stationLongitude": 126.953026,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-96",
+        "stationName": "96. 서대문구 주민센터 앞",
+        "stationLatitude": 37.584886,
+        "stationLongitude": 126.938777,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "25",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-97",
+        "stationName": "97. 마포구 시장 입구",
+        "stationLatitude": 37.55517,
+        "stationLongitude": 126.895365,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "12",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-98",
+        "stationName": "98. 용산구 역 1번출구",
+        "stationLatitude": 37.529428,
+        "stationLongitude": 126.99157,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "15",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-99",
+        "stationName": "99. 성동구 아파트 정문",
+        "stationLatitude": 37.56263,
+        "stationLongitude": 127.02749,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "9",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-100",
+        "stationName": "100. 성동구 초등학교 앞",
+        "stationLatitude": 37.5742,
+        "stationLongitude": 127.040132,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-101",
+        "stationName": "101. 강남구 시장 입구",
+        "stationLatitude": 37.513802,
+        "stationLongitude": 127.037535,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "1",
+        "shared": "4.0"
+      },
+      {
+        "stationId": "ST-102",
+        "stationName": "102. 마포구 아파트 정문",
+        "stationLatitude": 37.553481,
+        "stationLongitude": 126.907704,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "3",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-103",
+        "stationName": "103. 송파구 역 1번출구",
+        "stationLatitude": 37.531991,
+        "stationLongitude": 127.11471,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "3",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-104",
+        "stationName": "104. 용산구 공원 입구",
+        "stationLatitude": 37.514616,
+        "stationLongitude": 126.987186,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "3",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-105",
+        "stationName": "105. 영등포구 사거리",
+        "stationLatitude": 37.527524,
+        "stationLongitude": 126.881273,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-106",
+        "stationName": "106. 용산구 공원 입구",
+        "stationLatitude": 37.536642,
+        "stationLongitude": 126.996084,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "14",
+        "shared": "56.0"
+      },
+      {
+        "stationId": "ST-107",
+        "stationName": "107. 서대문구 아파트 정문",
+        "stationLatitude": 37.599005,
+        "stationLongitude": 126.954905,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "26",
+        "shared": "86.7"
+      },
+      {
+        "stationId": "ST-108",
+        "stationName": "108. 강남구 사거리",
+        "stationLatitude": 37.498018,
+        "stationLongitude": 127.019944,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "3",
+        "shared": "12.0"
+      },
+      {
+        "stationId": "ST-109",
+        "stationName": "109. 종로구 초등학교 앞",
+        "stationLatitude": 37.580302,
+        "stationLongitude": 126.981996,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "19",
+        "shared": "95.0"
+      },
+      {
+        "stationId": "ST-110",
+        "stationName": "110. 송파구 초등학교 앞",
+        "stationLatitude": 37.532576,
+        "stationLongitude": 127.105886,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "6",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-111",
+        "stationName": "111. 송파구 역 1번출구",
+        "stationLatitude": 37.505338,
+        "stationLongitude": 127.102808,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-112",
+        "stationName": "112. 마포구 주민센터 앞",
+        "stationLatitude": 37.5392,
+        "stationLongitude": 126.892058,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "8",
+        "shared": "53.3"
+      },
+      {
+        "stationId": "ST-113",
+        "stationName": "113. 강남구 사거리",
+        "stationLatitude": 37.497042,
+        "stationLongitude": 127.016025,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "15",
+        "shared": "75.0"
+      },
+      {
+        "stationId": "ST-114",
+        "stationName": "114. 종로구 도서관 앞",
+        "stationLatitude": 37.58499,
+        "stationLongitude": 126.977292,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "2",
+        "shared": "13.3"
+      },
+      {
+        "stationId": "ST-115",
+        "stationName": "115. 송파구 도서관 앞",
+        "stationLatitude": 37.504823,
+        "stationLongitude": 127.118195,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "23",
+        "shared": "92.0"
+      },
+      {
+        "stationId": "ST-116",
+        "stationName": "116. 종로구 공원 입구",
+        "stationLatitude": 37.564535,
+        "stationLongitude": 126.989759,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "10",
+        "shared": "33.3"
+      },
+      {
+        "stationId": "ST-117",
+        "stationName": "117. 강남구 시장 입구",
+        "stationLatitude": 37.481781,
+        "stationLongitude": 127.042607,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "18",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-118",
+        "stationName": "118. 영등포구 주민센터 앞",
+        "stationLatitude": 37.529119,
+        "stationLongitude": 126.908912,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "18",
+        "shared": "72.0"
+      },
+      {
+        "stationId": "ST-119",
+        "stationName": "119. 용산구 초등학교 앞",
+        "stationLatitude": 37.525006,
+        "stationLongitude": 127.006927,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "1",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-120",
+        "stationName": "120. 영등포구 초등학교 앞",
+        "stationLatitude": 37.536966,
+        "stationLongitude": 126.889418,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "23",
+        "shared": "92.0"
+      },
+      {
+        "stationId": "ST-121",
+        "stationName": "121. 강남구 사거리",
+        "stationLatitude": 37.492556,
+        "stationLongitude": 127.012295,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "10",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-122",
+        "stationName": "122. 용산구 초등학교 앞",
+        "stationLatitude": 37.544722,
+        "stationLongitude": 126.982691,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "16",
+        "shared": "64.0"
+      },
+      {
+        "stationId": "ST-123",
+        "stationName": "123. 종로구 사거리",
+        "stationLatitude": 37.588689,
+        "stationLongitude": 126.969332,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "23",
+        "shared": "92.0"
+      },
+      {
+        "stationId": "ST-124",
+        "stationName": "124. 종로구 아파트 정문",
+        "stationLatitude": 37.57998,
+        "stationLongitude": 126.982792,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-125",
+        "stationName": "125. 송파구 아파트 정문",
+        "stationLatitude": 37.500691,
+        "stationLongitude": 127.109446,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "17",
+        "shared": "68.0"
+      },
+      {
+        "stationId": "ST-126",
+        "stationName": "126. 강남구 공원 입구",
+        "stationLatitude": 37.513136,
+        "stationLongitude": 127.018858,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-127",
+        "stationName": "127. 마포구 사거리",
+        "stationLatitude": 37.558066,
+        "stationLongitude": 126.911299,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "1",
+        "shared": "3.3"
+      },
+      {
+        "stationId": "ST-128",
+        "stationName": "128. 마포구 시장 입구",
+        "stationLatitude": 37.558173,
+        "stationLongitude": 126.920123,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "9",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-129",
+        "stationName": "129. 영등포구 아파트 정문",
+        "stationLatitude": 37.535882,
+        "stationLongitude": 126.912263,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-130",
+        "stationName": "130. 영등포구 역 1번출구",
+        "stationLatitude": 37.536232,
+        "stationLongitude": 126.90226,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "3",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-131",
+        "stationName": "131. 송파구 사거리",
+        "stationLatitude": 37.530809,
+        "stationLongitude": 127.099327,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "24",
+        "shared": "96.0"
+      },
+      {
+        "stationId": "ST-132",
+        "stationName": "132. 용산구 시장 입구",
+        "stationLatitude": 37.544891,
+        "stationLongitude": 126.983819,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "10",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-133",
+        "stationName": "133. 강남구 도서관 앞",
+        "stationLatitude": 37.510091,
+        "stationLongitude": 127.010499,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "17",
+        "shared": "68.0"
+      },
+      {
+        "stationId": "ST-134",
+        "stationName": "134. 마포구 시장 입구",
+        "stationLatitude": 37.568536,
+        "stationLongitude": 126.921953,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-135",
+        "stationName": "135. 용산구 역 1번출구",
+        "stationLatitude": 37.541003,
+        "stationLongitude": 127.00259,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "11",
+        "shared": "36.7"
+      },
+      {
+        "stationId": "ST-136",
+        "stationName": "136. 서대문구 시장 입구",
+        "stationLatitude": 37.588749,
+        "stationLongitude": 126.95644,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "7",
+        "shared": "46.7"
+      },
+      {
+        "stationId": "ST-137",
+        "stationName": "137. 서대문구 공원 입구",
+        "stationLatitude": 37.574673,
+        "stationLongitude": 126.937963,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "6",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-138",
+        "stationName": "138. 성동구 역 1번출구",
+        "stationLatitude": 37.572531,
+        "stationLongitude": 127.02884,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "9",
+        "shared": "36.0"
+      },
+      {
+        "stationId": "ST-139",
+        "stationName": "139. 강남구 공원 입구",
+        "stationLatitude": 37.478587,
+        "stationLongitude": 127.026843,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-140",
+        "stationName": "140. 마포구 아파트 정문",
+        "stationLatitude": 37.543682,
+        "stationLongitude": 126.897295,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "3",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-141",
+        "stationName": "141. 송파구 도서관 앞",
+        "stationLatitude": 37.503458,
+        "stationLongitude": 127.093199,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "16",
+        "shared": "53.3"
+      },
+      {
+        "stationId": "ST-142",
+        "stationName": "142. 성동구 시장 입구",
+        "stationLatitude": 37.56837,
+        "stationLongitude": 127.05438,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "9",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-143",
+        "stationName": "143. 용산구 초등학교 앞",
+        "stationLatitude": 37.54917,
+        "stationLongitude": 126.984183,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "12",
+        "shared": "48.0"
+      },
+      {
+        "stationId": "ST-144",
+        "stationName": "144. 영등포구 도서관 앞",
+        "stationLatitude": 37.508388,
+        "stationLongitude": 126.914201,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "12",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-145",
+        "stationName": "145. 서대문구 초등학교 앞",
+        "stationLatitude": 37.59607,
+        "stationLongitude": 126.952488,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "10",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-146",
+        "stationName": "146. 용산구 아파트 정문",
+        "stationLatitude": 37.522462,
+        "stationLongitude": 126.987358,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "25",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-147",
+        "stationName": "147. 강남구 시장 입구",
+        "stationLatitude": 37.48369,
+        "stationLongitude": 127.043924,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "10",
+        "shared": "66.7"
+      },
+      {
+        "stationId": "ST-148",
+        "stationName": "148. 강남구 초등학교 앞",
+        "stationLatitude": 37.480018,
+        "stationLongitude": 127.030475,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "17",
+        "shared": "56.7"
+      },
+      {
+        "stationId": "ST-149",
+        "stationName": "149. 강남구 역 1번출구",
+        "stationLatitude": 37.510784,
+        "stationLongitude": 127.010897,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "4",
+        "shared": "26.7"
+      },
+      {
+        "stationId": "ST-150",
+        "stationName": "150. 성동구 주민센터 앞",
+        "stationLatitude": 37.562047,
+        "stationLongitude": 127.05492,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "22",
+        "shared": "88.0"
+      },
+      {
+        "stationId": "ST-151",
+        "stationName": "151. 성동구 역 1번출구",
+        "stationLatitude": 37.551023,
+        "stationLongitude": 127.043989,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "13",
+        "shared": "86.7"
+      },
+      {
+        "stationId": "ST-152",
+        "stationName": "152. 용산구 사거리",
+        "stationLatitude": 37.529126,
+        "stationLongitude": 126.990267,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "8",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-153",
+        "stationName": "153. 성동구 아파트 정문",
+        "stationLatitude": 37.546341,
+        "stationLongitude": 127.028928,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "12",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-154",
+        "stationName": "154. 용산구 주민센터 앞",
+        "stationLatitude": 37.540084,
+        "stationLongitude": 126.97473,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "2",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-155",
+        "stationName": "155. 서대문구 도서관 앞",
+        "stationLatitude": 37.576912,
+        "stationLongitude": 126.951347,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "10",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-156",
+        "stationName": "156. 용산구 사거리",
+        "stationLatitude": 37.517133,
+        "stationLongitude": 127.001373,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "18",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-157",
+        "stationName": "157. 송파구 공원 입구",
+        "stationLatitude": 37.50954,
+        "stationLongitude": 127.107391,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "20",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-158",
+        "stationName": "158. 성동구 아파트 정문",
+        "stationLatitude": 37.569968,
+        "stationLongitude": 127.026958,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "17",
+        "shared": "68.0"
+      },
+      {
+        "stationId": "ST-159",
+        "stationName": "159. 송파구 시장 입구",
+        "stationLatitude": 37.506889,
+        "stationLongitude": 127.096752,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-160",
+        "stationName": "160. 용산구 아파트 정문",
+        "stationLatitude": 37.516291,
+        "stationLongitude": 126.976133,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "12",
+        "shared": "48.0"
+      },
+      {
+        "stationId": "ST-161",
+        "stationName": "161. 영등포구 공원 입구",
+        "stationLatitude": 37.514127,
+        "stationLongitude": 126.877759,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "5",
+        "shared": "33.3"
+      },
+      {
+        "stationId": "ST-162",
+        "stationName": "162. 용산구 주민센터 앞",
+        "stationLatitude": 37.513894,
+        "stationLongitude": 127.009997,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "3",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-163",
+        "stationName": "163. 서대문구 시장 입구",
+        "stationLatitude": 37.595925,
+        "stationLongitude": 126.933881,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-164",
+        "stationName": "164. 강남구 사거리",
+        "stationLatitude": 37.49721,
+        "stationLongitude": 127.044453,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "12",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-165",
+        "stationName": "165. 마포구 시장 입구",
+        "stationLatitude": 37.549008,
+        "stationLongitude": 126.92015,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "22",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-166",
+        "stationName": "166. 송파구 역 1번출구",
+        "stationLatitude": 37.50205,
+        "stationLongitude": 127.098071,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "10",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-167",
+        "stationName": "167. 용산구 주민센터 앞",
+        "stationLatitude": 37.520795,
+        "stationLongitude": 126.98381,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "12",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-168",
+        "stationName": "168. 성동구 주민센터 앞",
+        "stationLatitude": 37.549634,
+        "stationLongitude": 127.047361,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "22",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-169",
+        "stationName": "169. 성동구 사거리",
+        "stationLatitude": 37.563317,
+        "stationLongitude": 127.02237,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "19",
+        "shared": "95.0"
+      },
+      {
+        "stationId": "ST-170",
+        "stationName": "170. 송파구 사거리",
+        "stationLatitude": 37.495568,
+        "stationLongitude": 127.112178,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "30",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-171",
+        "stationName": "171. 영등포구 공원 입구",
+        "stationLatitude": 37.529459,
+        "stationLongitude": 126.904184,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "15",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-172",
+        "stationName": "172. 종로구 주민센터 앞",
+        "stationLatitude": 37.571421,
+        "stationLongitude": 126.964361,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "8",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-173",
+        "stationName": "173. 강남구 사거리",
+        "stationLatitude": 37.499746,
+        "stationLongitude": 127.010143,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "17",
+        "shared": "56.7"
+      },
+      {
+        "stationId": "ST-174",
+        "stationName": "174. 성동구 공원 입구",
+        "stationLatitude": 37.549126,
+        "stationLongitude": 127.05406,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "19",
+        "shared": "95.0"
+      },
+      {
+        "stationId": "ST-175",
+        "stationName": "175. 마포구 초등학교 앞",
+        "stationLatitude": 37.566633,
+        "stationLongitude": 126.903124,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "7",
+        "shared": "35.0"
+      },
+      {
+        "stationId": "ST-176",
+        "stationName": "176. 강남구 공원 입구",
+        "stationLatitude": 37.51035,
+        "stationLongitude": 127.025774,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "17",
+        "shared": "56.7"
+      },
+      {
+        "stationId": "ST-177",
+        "stationName": "177. 서대문구 공원 입구",
+        "stationLatitude": 37.589344,
+        "stationLongitude": 126.950694,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "9",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-178",
+        "stationName": "178. 서대문구 역 1번출구",
+        "stationLatitude": 37.57558,
+        "stationLongitude": 126.918122,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "6",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-179",
+        "stationName": "179. 서대문구 주민센터 앞",
+        "stationLatitude": 37.566048,
+        "stationLongitude": 126.937591,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "12",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-180",
+        "stationName": "180. 성동구 사거리",
+        "stationLatitude": 37.556584,
+        "stationLongitude": 127.042368,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "29",
+        "shared": "96.7"
+      },
+      {
+        "stationId": "ST-181",
+        "stationName": "181. 마포구 공원 입구",
+        "stationLatitude": 37.560304,
+        "stationLongitude": 126.907396,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "15",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-182",
+        "stationName": "182. 서대문구 시장 입구",
+        "stationLatitude": 37.594667,
+        "stationLongitude": 126.93534,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "15",
+        "shared": "75.0"
+      },
+      {
+        "stationId": "ST-183",
+        "stationName": "183. 서대문구 시장 입구",
+        "stationLatitude": 37.563685,
+        "stationLongitude": 126.954357,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "9",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-184",
+        "stationName": "184. 종로구 시장 입구",
+        "stationLatitude": 37.565728,
+        "stationLongitude": 126.961587,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-185",
+        "stationName": "185. 서대문구 시장 입구",
+        "stationLatitude": 37.589175,
+        "stationLongitude": 126.92899,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "10",
+        "shared": "33.3"
+      },
+      {
+        "stationId": "ST-186",
+        "stationName": "186. 영등포구 사거리",
+        "stationLatitude": 37.516094,
+        "stationLongitude": 126.911222,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-187",
+        "stationName": "187. 마포구 도서관 앞",
+        "stationLatitude": 37.572698,
+        "stationLongitude": 126.910399,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "8",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-188",
+        "stationName": "188. 서대문구 사거리",
+        "stationLatitude": 37.573851,
+        "stationLongitude": 126.938646,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "10",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-189",
+        "stationName": "189. 강남구 사거리",
+        "stationLatitude": 37.482807,
+        "stationLongitude": 127.01047,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "18",
+        "shared": "72.0"
+      },
+      {
+        "stationId": "ST-190",
+        "stationName": "190. 강남구 주민센터 앞",
+        "stationLatitude": 37.515939,
+        "stationLongitude": 127.007623,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "18",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-191",
+        "stationName": "191. 송파구 초등학교 앞",
+        "stationLatitude": 37.501381,
+        "stationLongitude": 127.103431,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-192",
+        "stationName": "192. 용산구 시장 입구",
+        "stationLatitude": 37.540291,
+        "stationLongitude": 126.979732,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "11",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-193",
+        "stationName": "193. 성동구 역 1번출구",
+        "stationLatitude": 37.555614,
+        "stationLongitude": 127.036637,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "10",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-194",
+        "stationName": "194. 용산구 사거리",
+        "stationLatitude": 37.54696,
+        "stationLongitude": 126.998201,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "9",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-195",
+        "stationName": "195. 마포구 사거리",
+        "stationLatitude": 37.572273,
+        "stationLongitude": 126.889241,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "11",
+        "shared": "55.0"
+      },
+      {
+        "stationId": "ST-196",
+        "stationName": "196. 송파구 사거리",
+        "stationLatitude": 37.520505,
+        "stationLongitude": 127.098043,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "1",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-197",
+        "stationName": "197. 종로구 초등학교 앞",
+        "stationLatitude": 37.588059,
+        "stationLongitude": 126.972797,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "22",
+        "shared": "88.0"
+      },
+      {
+        "stationId": "ST-198",
+        "stationName": "198. 용산구 시장 입구",
+        "stationLatitude": 37.521529,
+        "stationLongitude": 126.982787,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-199",
+        "stationName": "199. 송파구 초등학교 앞",
+        "stationLatitude": 37.514557,
+        "stationLongitude": 127.097618,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "7",
+        "shared": "46.7"
+      },
+      {
+        "stationId": "ST-200",
+        "stationName": "200. 성동구 아파트 정문",
+        "stationLatitude": 37.54793,
+        "stationLongitude": 127.037337,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "28",
+        "shared": "93.3"
+      },
+      {
+        "stationId": "ST-201",
+        "stationName": "201. 성동구 공원 입구",
+        "stationLatitude": 37.548602,
+        "stationLongitude": 127.043412,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "8",
+        "shared": "53.3"
+      },
+      {
+        "stationId": "ST-202",
+        "stationName": "202. 용산구 주민센터 앞",
+        "stationLatitude": 37.515552,
+        "stationLongitude": 127.006796,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "16",
+        "shared": "64.0"
+      },
+      {
+        "stationId": "ST-203",
+        "stationName": "203. 마포구 초등학교 앞",
+        "stationLatitude": 37.553238,
+        "stationLongitude": 126.911343,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "8",
+        "shared": "26.7"
+      },
+      {
+        "stationId": "ST-204",
+        "stationName": "204. 강남구 초등학교 앞",
+        "stationLatitude": 37.485073,
+        "stationLongitude": 127.036967,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "7",
+        "shared": "46.7"
+      },
+      {
+        "stationId": "ST-205",
+        "stationName": "205. 마포구 공원 입구",
+        "stationLatitude": 37.561177,
+        "stationLongitude": 126.925256,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "1",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-206",
+        "stationName": "206. 서대문구 역 1번출구",
+        "stationLatitude": 37.566296,
+        "stationLongitude": 126.93904,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "1",
+        "shared": "4.0"
+      },
+      {
+        "stationId": "ST-207",
+        "stationName": "207. 종로구 아파트 정문",
+        "stationLatitude": 37.554178,
+        "stationLongitude": 126.971058,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "25",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-208",
+        "stationName": "208. 강남구 공원 입구",
+        "stationLatitude": 37.495323,
+        "stationLongitude": 127.034338,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "9",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-209",
+        "stationName": "209. 성동구 사거리",
+        "stationLatitude": 37.565066,
+        "stationLongitude": 127.050805,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "15",
+        "shared": "75.0"
+      },
+      {
+        "stationId": "ST-210",
+        "stationName": "210. 용산구 초등학교 앞",
+        "stationLatitude": 37.536473,
+        "stationLongitude": 126.999089,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "3",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-211",
+        "stationName": "211. 용산구 공원 입구",
+        "stationLatitude": 37.536932,
+        "stationLongitude": 126.994842,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "4",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-212",
+        "stationName": "212. 서대문구 도서관 앞",
+        "stationLatitude": 37.562001,
+        "stationLongitude": 126.953092,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-213",
+        "stationName": "213. 송파구 공원 입구",
+        "stationLatitude": 37.511514,
+        "stationLongitude": 127.113626,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-214",
+        "stationName": "214. 성동구 도서관 앞",
+        "stationLatitude": 37.576123,
+        "stationLongitude": 127.023564,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "10",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-215",
+        "stationName": "215. 성동구 사거리",
+        "stationLatitude": 37.570927,
+        "stationLongitude": 127.049937,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "15",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-216",
+        "stationName": "216. 용산구 역 1번출구",
+        "stationLatitude": 37.531274,
+        "stationLongitude": 126.998446,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "13",
+        "shared": "65.0"
+      },
+      {
+        "stationId": "ST-217",
+        "stationName": "217. 마포구 공원 입구",
+        "stationLatitude": 37.566751,
+        "stationLongitude": 126.928047,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "24",
+        "shared": "96.0"
+      },
+      {
+        "stationId": "ST-218",
+        "stationName": "218. 강남구 도서관 앞",
+        "stationLatitude": 37.517326,
+        "stationLongitude": 127.007734,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "23",
+        "shared": "76.7"
+      },
+      {
+        "stationId": "ST-219",
+        "stationName": "219. 서대문구 공원 입구",
+        "stationLatitude": 37.581344,
+        "stationLongitude": 126.935676,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "6",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-220",
+        "stationName": "220. 영등포구 역 1번출구",
+        "stationLatitude": 37.518228,
+        "stationLongitude": 126.881054,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "7",
+        "shared": "23.3"
+      },
+      {
+        "stationId": "ST-221",
+        "stationName": "221. 송파구 시장 입구",
+        "stationLatitude": 37.531798,
+        "stationLongitude": 127.10036,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "2",
+        "shared": "8.0"
+      },
+      {
+        "stationId": "ST-222",
+        "stationName": "222. 종로구 사거리",
+        "stationLatitude": 37.569022,
+        "stationLongitude": 126.985392,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-223",
+        "stationName": "223. 마포구 아파트 정문",
+        "stationLatitude": 37.57278,
+        "stationLongitude": 126.923977,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "22",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-224",
+        "stationName": "224. 강남구 도서관 앞",
+        "stationLatitude": 37.493145,
+        "stationLongitude": 127.038854,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "6",
+        "shared": "24.0"
+      },
+      {
+        "stationId": "ST-225",
+        "stationName": "225. 송파구 시장 입구",
+        "stationLatitude": 37.501844,
+        "stationLongitude": 127.107782,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "7",
+        "shared": "35.0"
+      },
+      {
+        "stationId": "ST-226",
+        "stationName": "226. 강남구 도서관 앞",
+        "stationLatitude": 37.486478,
+        "stationLongitude": 127.026308,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "12",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-227",
+        "stationName": "227. 성동구 도서관 앞",
+        "stationLatitude": 37.583033,
+        "stationLongitude": 127.043868,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "15",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-228",
+        "stationName": "228. 용산구 사거리",
+        "stationLatitude": 37.529367,
+        "stationLongitude": 126.972387,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "12",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-229",
+        "stationName": "229. 성동구 아파트 정문",
+        "stationLatitude": 37.544043,
+        "stationLongitude": 127.023982,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "19",
+        "shared": "95.0"
+      },
+      {
+        "stationId": "ST-230",
+        "stationName": "230. 성동구 시장 입구",
+        "stationLatitude": 37.569278,
+        "stationLongitude": 127.025402,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "29",
+        "shared": "96.7"
+      },
+      {
+        "stationId": "ST-231",
+        "stationName": "231. 영등포구 아파트 정문",
+        "stationLatitude": 37.535523,
+        "stationLongitude": 126.907375,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-232",
+        "stationName": "232. 강남구 사거리",
+        "stationLatitude": 37.517819,
+        "stationLongitude": 127.041153,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-233",
+        "stationName": "233. 용산구 주민센터 앞",
+        "stationLatitude": 37.522851,
+        "stationLongitude": 127.005647,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "10",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-234",
+        "stationName": "234. 마포구 초등학교 앞",
+        "stationLatitude": 37.545832,
+        "stationLongitude": 126.890233,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "19",
+        "shared": "76.0"
+      },
+      {
+        "stationId": "ST-235",
+        "stationName": "235. 강남구 공원 입구",
+        "stationLatitude": 37.490391,
+        "stationLongitude": 127.024562,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "3",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-236",
+        "stationName": "236. 강남구 초등학교 앞",
+        "stationLatitude": 37.504547,
+        "stationLongitude": 127.013488,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "14",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-237",
+        "stationName": "237. 송파구 초등학교 앞",
+        "stationLatitude": 37.512475,
+        "stationLongitude": 127.091267,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "22",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-238",
+        "stationName": "238. 종로구 사거리",
+        "stationLatitude": 37.567719,
+        "stationLongitude": 126.983852,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-239",
+        "stationName": "239. 강남구 역 1번출구",
+        "stationLatitude": 37.497213,
+        "stationLongitude": 127.008055,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "10",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-240",
+        "stationName": "240. 성동구 주민센터 앞",
+        "stationLatitude": 37.569964,
+        "stationLongitude": 127.054906,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "11",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-241",
+        "stationName": "241. 종로구 사거리",
+        "stationLatitude": 37.584882,
+        "stationLongitude": 126.964192,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "2",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-242",
+        "stationName": "242. 용산구 역 1번출구",
+        "stationLatitude": 37.549827,
+        "stationLongitude": 126.981883,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "12",
+        "shared": "48.0"
+      },
+      {
+        "stationId": "ST-243",
+        "stationName": "243. 성동구 사거리",
+        "stationLatitude": 37.551377,
+        "stationLongitude": 127.047432,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "12",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-244",
+        "stationName": "244. 종로구 사거리",
+        "stationLatitude": 37.582611,
+        "stationLongitude": 126.995701,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "2",
+        "shared": "6.7"
+      },
+      {
+        "stationId": "ST-245",
+        "stationName": "245. 강남구 도서관 앞",
+        "stationLatitude": 37.505955,
+        "stationLongitude": 127.029728,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "8",
+        "shared": "26.7"
+      },
+      {
+        "stationId": "ST-246",
+        "stationName": "246. 마포구 시장 입구",
+        "stationLatitude": 37.572688,
+        "stationLongitude": 126.925097,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "5",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-247",
+        "stationName": "247. 성동구 역 1번출구",
+        "stationLatitude": 37.577172,
+        "stationLongitude": 127.0287,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "15",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-248",
+        "stationName": "248. 종로구 초등학교 앞",
+        "stationLatitude": 37.554314,
+        "stationLongitude": 126.972342,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-249",
+        "stationName": "249. 종로구 초등학교 앞",
+        "stationLatitude": 37.578593,
+        "stationLongitude": 126.974776,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "5",
+        "shared": "25.0"
+      },
+      {
+        "stationId": "ST-250",
+        "stationName": "250. 종로구 아파트 정문",
+        "stationLatitude": 37.581191,
+        "stationLongitude": 126.968062,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "9",
+        "shared": "90.0"
+      },
+      {
+        "stationId": "ST-251",
+        "stationName": "251. 영등포구 역 1번출구",
+        "stationLatitude": 37.522838,
+        "stationLongitude": 126.892923,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "17",
+        "shared": "56.7"
+      },
+      {
+        "stationId": "ST-252",
+        "stationName": "252. 성동구 주민센터 앞",
+        "stationLatitude": 37.558575,
+        "stationLongitude": 127.053085,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "14",
+        "shared": "56.0"
+      },
+      {
+        "stationId": "ST-253",
+        "stationName": "253. 마포구 공원 입구",
+        "stationLatitude": 37.548644,
+        "stationLongitude": 126.903016,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "8",
+        "shared": "26.7"
+      },
+      {
+        "stationId": "ST-254",
+        "stationName": "254. 마포구 공원 입구",
+        "stationLatitude": 37.547092,
+        "stationLongitude": 126.898926,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "6",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-255",
+        "stationName": "255. 송파구 사거리",
+        "stationLatitude": 37.531559,
+        "stationLongitude": 127.124992,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-256",
+        "stationName": "256. 마포구 사거리",
+        "stationLatitude": 37.570259,
+        "stationLongitude": 126.919211,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "15",
+        "shared": "50.0"
+      },
+      {
+        "stationId": "ST-257",
+        "stationName": "257. 영등포구 아파트 정문",
+        "stationLatitude": 37.510556,
+        "stationLongitude": 126.877075,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "11",
+        "shared": "55.0"
+      },
+      {
+        "stationId": "ST-258",
+        "stationName": "258. 송파구 시장 입구",
+        "stationLatitude": 37.527476,
+        "stationLongitude": 127.092179,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "6",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-259",
+        "stationName": "259. 용산구 초등학교 앞",
+        "stationLatitude": 37.524028,
+        "stationLongitude": 127.000459,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "13",
+        "shared": "65.0"
+      },
+      {
+        "stationId": "ST-260",
+        "stationName": "260. 용산구 사거리",
+        "stationLatitude": 37.525599,
+        "stationLongitude": 126.977611,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "11",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-261",
+        "stationName": "261. 강남구 주민센터 앞",
+        "stationLatitude": 37.513325,
+        "stationLongitude": 127.020007,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "1",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-262",
+        "stationName": "262. 용산구 도서관 앞",
+        "stationLatitude": 37.537463,
+        "stationLongitude": 126.987008,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-263",
+        "stationName": "263. 용산구 역 1번출구",
+        "stationLatitude": 37.528495,
+        "stationLongitude": 127.000079,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "8",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-264",
+        "stationName": "264. 서대문구 초등학교 앞",
+        "stationLatitude": 37.587729,
+        "stationLongitude": 126.929874,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "11",
+        "shared": "55.0"
+      },
+      {
+        "stationId": "ST-265",
+        "stationName": "265. 종로구 사거리",
+        "stationLatitude": 37.558075,
+        "stationLongitude": 126.998736,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "26",
+        "shared": "86.7"
+      },
+      {
+        "stationId": "ST-266",
+        "stationName": "266. 강남구 초등학교 앞",
+        "stationLatitude": 37.485934,
+        "stationLongitude": 127.032447,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "4",
+        "shared": "26.7"
+      },
+      {
+        "stationId": "ST-267",
+        "stationName": "267. 성동구 사거리",
+        "stationLatitude": 37.562173,
+        "stationLongitude": 127.044453,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-268",
+        "stationName": "268. 강남구 초등학교 앞",
+        "stationLatitude": 37.487979,
+        "stationLongitude": 127.034231,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "13",
+        "shared": "65.0"
+      },
+      {
+        "stationId": "ST-269",
+        "stationName": "269. 서대문구 공원 입구",
+        "stationLatitude": 37.587631,
+        "stationLongitude": 126.921536,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-270",
+        "stationName": "270. 마포구 사거리",
+        "stationLatitude": 37.565549,
+        "stationLongitude": 126.928345,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "11",
+        "shared": "55.0"
+      },
+      {
+        "stationId": "ST-271",
+        "stationName": "271. 영등포구 시장 입구",
+        "stationLatitude": 37.539711,
+        "stationLongitude": 126.910522,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-272",
+        "stationName": "272. 강남구 아파트 정문",
+        "stationLatitude": 37.495452,
+        "stationLongitude": 127.042392,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "4",
+        "shared": "40.0"
+      },
+      {
+        "stationId": "ST-273",
+        "stationName": "273. 성동구 사거리",
+        "stationLatitude": 37.568011,
+        "stationLongitude": 127.047315,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "23",
+        "shared": "92.0"
+      },
+      {
+        "stationId": "ST-274",
+        "stationName": "274. 서대문구 사거리",
+        "stationLatitude": 37.591107,
+        "stationLongitude": 126.922676,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "9",
+        "shared": "30.0"
+      },
+      {
+        "stationId": "ST-275",
+        "stationName": "275. 강남구 주민센터 앞",
+        "stationLatitude": 37.513767,
+        "stationLongitude": 127.042821,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "29",
+        "shared": "96.7"
+      },
+      {
+        "stationId": "ST-276",
+        "stationName": "276. 서대문구 주민센터 앞",
+        "stationLatitude": 37.594477,
+        "stationLongitude": 126.927608,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "10",
+        "shared": "66.7"
+      },
+      {
+        "stationId": "ST-277",
+        "stationName": "277. 강남구 초등학교 앞",
+        "stationLatitude": 37.490786,
+        "stationLongitude": 127.01084,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "8",
+        "shared": "32.0"
+      },
+      {
+        "stationId": "ST-278",
+        "stationName": "278. 송파구 아파트 정문",
+        "stationLatitude": 37.516857,
+        "stationLongitude": 127.091865,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "8",
+        "shared": "26.7"
+      },
+      {
+        "stationId": "ST-279",
+        "stationName": "279. 마포구 초등학교 앞",
+        "stationLatitude": 37.5436,
+        "stationLongitude": 126.907937,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "0",
+        "shared": "0.0"
+      },
+      {
+        "stationId": "ST-280",
+        "stationName": "280. 송파구 시장 입구",
+        "stationLatitude": 37.511083,
+        "stationLongitude": 127.11808,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "1",
+        "shared": "4.0"
+      },
+      {
+        "stationId": "ST-281",
+        "stationName": "281. 서대문구 역 1번출구",
+        "stationLatitude": 37.570184,
+        "stationLongitude": 126.954355,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "8",
+        "shared": "53.3"
+      },
+      {
+        "stationId": "ST-282",
+        "stationName": "282. 송파구 도서관 앞",
+        "stationLatitude": 37.532132,
+        "stationLongitude": 127.08768,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "26",
+        "shared": "86.7"
+      },
+      {
+        "stationId": "ST-283",
+        "stationName": "283. 마포구 공원 입구",
+        "stationLatitude": 37.563293,
+        "stationLongitude": 126.899441,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "3",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-284",
+        "stationName": "284. 마포구 초등학교 앞",
+        "stationLatitude": 37.554934,
+        "stationLongitude": 126.924059,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "8",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-285",
+        "stationName": "285. 영등포구 아파트 정문",
+        "stationLatitude": 37.516997,
+        "stationLongitude": 126.886102,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "8",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-286",
+        "stationName": "286. 용산구 시장 입구",
+        "stationLatitude": 37.545706,
+        "stationLongitude": 127.001208,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "17",
+        "shared": "85.0"
+      },
+      {
+        "stationId": "ST-287",
+        "stationName": "287. 영등포구 도서관 앞",
+        "stationLatitude": 37.522741,
+        "stationLongitude": 126.91226,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "22",
+        "shared": "88.0"
+      },
+      {
+        "stationId": "ST-288",
+        "stationName": "288. 마포구 역 1번출구",
+        "stationLatitude": 37.545389,
+        "stationLongitude": 126.904136,
+        "rackTotCnt": "30",
+        "parkingBikeTotCnt": "4",
+        "shared": "13.3"
+      },
+      {
+        "stationId": "ST-289",
+        "stationName": "289. 종로구 초등학교 앞",
+        "stationLatitude": 37.578421,
+        "stationLongitude": 126.973562,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "20",
+        "shared": "100.0"
+      },
+      {
+        "stationId": "ST-290",
+        "stationName": "290. 성동구 주민센터 앞",
+        "stationLatitude": 37.547066,
+        "stationLongitude": 127.030092,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "19",
+        "shared": "95.0"
+      },
+      {
+        "stationId": "ST-291",
+        "stationName": "291. 강남구 사거리",
+        "stationLatitude": 37.49975,
+        "stationLongitude": 127.034809,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-292",
+        "stationName": "292. 강남구 아파트 정문",
+        "stationLatitude": 37.483618,
+        "stationLongitude": 127.021614,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-293",
+        "stationName": "293. 서대문구 역 1번출구",
+        "stationLatitude": 37.579203,
+        "stationLongitude": 126.932934,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "6",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-294",
+        "stationName": "294. 종로구 사거리",
+        "stationLatitude": 37.565736,
+        "stationLongitude": 126.989565,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "2",
+        "shared": "20.0"
+      },
+      {
+        "stationId": "ST-295",
+        "stationName": "295. 영등포구 아파트 정문",
+        "stationLatitude": 37.544907,
+        "stationLongitude": 126.885085,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "15",
+        "shared": "60.0"
+      },
+      {
+        "stationId": "ST-296",
+        "stationName": "296. 서대문구 공원 입구",
+        "stationLatitude": 37.586189,
+        "stationLongitude": 126.954707,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "2",
+        "shared": "10.0"
+      },
+      {
+        "stationId": "ST-297",
+        "stationName": "297. 종로구 공원 입구",
+        "stationLatitude": 37.592479,
+        "stationLongitude": 126.965325,
+        "rackTotCnt": "20",
+        "parkingBikeTotCnt": "16",
+        "shared": "80.0"
+      },
+      {
+        "stationId": "ST-298",
+        "stationName": "298. 서대문구 역 1번출구",
+        "stationLatitude": 37.594605,
+        "stationLongitude": 126.951054,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "11",
+        "shared": "73.3"
+      },
+      {
+        "stationId": "ST-299",
+        "stationName": "299. 서대문구 주민센터 앞",
+        "stationLatitude": 37.576547,
+        "stationLongitude": 126.93549,
+        "rackTotCnt": "10",
+        "parkingBikeTotCnt": "7",
+        "shared": "70.0"
+      },
+      {
+        "stationId": "ST-300",
+        "stationName": "300. 서대문구 사거리",
+        "stationLatitude": 37.580747,
+        "stationLongitude": 126.918502,
+        "rackTotCnt": "25",
+        "parkingBikeTotCnt": "19",
+        "shared": "76.0"
+      },
+      {
+        "stationId": "ST-61",
+        "stationName": "61. 강남구 도서관 앞",
+        "stationLatitude": 37.51573,
+        "stationLongitude": 127.027303,
+        "rackTotCnt": "15",
+        "parkingBikeTotCnt": "14",
+        "shared": "93.3"
+      }
+    ]
+  }
+}

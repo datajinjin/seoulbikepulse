@@ -1,0 +1,6 @@
+psycopg[binary]>=3.2
+dbt-core==1.9.4
+dbt-postgres==1.9.0
+kafka-python==2.0.2
+pytest==8.3.2
+pydantic==2.13.4

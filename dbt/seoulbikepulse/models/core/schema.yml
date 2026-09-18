@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: core_snapshots
+    columns:
+      - name: station_id
+        tests:
+          - not_null

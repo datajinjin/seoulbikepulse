@@ -1,0 +1,78 @@
+"""
+Raw Layer 적재기. StreamLedger와 동일한 Idempotency 전략(파티션 delete-then-insert)을
+시간 단위(batch_dt + batch_hour)로 적용한다.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psycopg
+
+
+def load_snapshot(dsn: str, jsonl_path: Path, date: str, hour: int) -> int:
+    with jsonl_path.open("r", encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+
+    conn = psycopg.connect(dsn)
+    started = datetime.now(timezone.utc)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM raw.station_snapshots WHERE batch_dt = %s AND batch_hour = %s",
+                (date, hour),
+            )
+            records = [
+                (
+                    r.get("stationId"), r.get("stationName"),
+                    r.get("stationLatitude"), r.get("stationLongitude"),
+                    r.get("rackTotCnt"), r.get("parkingBikeTotCnt"), r.get("shared"),
+                    r.get("polled_at"), date, hour,
+                )
+                for r in rows
+            ]
+            # psycopg(v3)에는 execute_values가 없어서 executemany로 대체한다.
+            # 이 프로젝트 규모(대여소 수백 개/시간)에서는 성능 차이가 무시할 만한 수준이다.
+            cur.executemany(
+                """INSERT INTO raw.station_snapshots
+                   (station_id, station_name, station_latitude, station_longitude,
+                    rack_total_cnt, parking_bike_cnt, shared_ratio, polled_at, batch_dt, batch_hour)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                records,
+            )
+        conn.commit()
+
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO ops.pipeline_runs
+                   (dag_id, execution_date, execution_hour, task, status, rows_processed, started_at, finished_at, detail)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                ("seoulbikepulse_batch", date, hour, "load_raw", "SUCCESS", len(records),
+                 started, datetime.now(timezone.utc), str(jsonl_path)),
+            )
+        conn.commit()
+        return len(records)
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dsn", default="host=localhost dbname=seoulbikepulse user=postgres password=postgres")
+    parser.add_argument("--date", required=True)
+    parser.add_argument("--hour", type=int, required=True)
+    parser.add_argument("--raw-dir", default="./data/raw")
+    args = parser.parse_args()
+
+    path = Path(args.raw_dir) / f"dt={args.date}" / f"hour={args.hour:02d}" / "stations.jsonl"
+    n = load_snapshot(args.dsn, path, args.date, args.hour)
+    print(f"[load_raw] date={args.date} hour={args.hour} rows={n}")
+
+
+if __name__ == "__main__":
+    main()

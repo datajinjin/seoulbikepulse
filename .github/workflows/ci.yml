@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: seoulbikepulse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint
+        run: ruff check ingestion/ data_quality/ kafka/ tests/
+
+      - name: Apply schema DDL
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d seoulbikepulse -f docker/init.sql
+
+      - name: Unit tests
+        run: pytest tests/ -v
+
+      - name: Data Contract validation (breaking/additive schema scenarios)
+        run: pytest tests/test_data_contract.py -v
+
+      - name: Build fixture + generate + load a sample snapshot
+        run: |
+          python3 ingestion/build_fixture.py
+          python3 ingestion/collect_snapshot.py --date 2026-09-01 --hour 8 --out-dir ./data/raw --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 ingestion/load_raw.py --date 2026-09-01 --hour 8 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+
+      - name: dbt run
+        working-directory: dbt/seoulbikepulse
+        env:
+          DBT_HOST: localhost
+          DBT_USER: postgres
+          DBT_PASSWORD: postgres
+          DBT_DBNAME: seoulbikepulse
+        run: |
+          pip install dbt-postgres
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << 'EOF'
+          seoulbikepulse:
+            target: dev
+            outputs:
+              dev:
+                type: postgres
+                host: localhost
+                user: postgres
+                password: postgres
+                port: 5432
+                dbname: seoulbikepulse
+                schema: staging
+                threads: 4
+          EOF
+          dbt run
+
+      - name: dbt test (Data Quality Gate)
+        working-directory: dbt/seoulbikepulse
+        run: dbt test
+
+      - name: Reconciliation check
+        run: python3 data_quality/reconciliation.py --date 2026-09-01 --hour 8 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+
+      - name: Self-healing scenario (결측 자동 감지 + 자동 복구 회귀 테스트)
+        run: |
+          python3 ingestion/collect_snapshot.py --date 2026-09-05 --hour 9 --out-dir ./data/raw --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 ingestion/load_raw.py --date 2026-09-05 --hour 9 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 ingestion/collect_snapshot.py --date 2026-09-05 --hour 11 --out-dir ./data/raw --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 ingestion/load_raw.py --date 2026-09-05 --hour 11 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 data_quality/freshness_check.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres" || true
+          python3 data_quality/auto_recover.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 data_quality/freshness_check.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"

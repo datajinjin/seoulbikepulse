@@ -1,0 +1,125 @@
+version: "3.8"
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.airflow
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://sl_user:sl_pass@postgres:5432/airflow_meta
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Seoul
+    AIRFLOW__API_AUTH__JWT_SECRET: "a-temporary-dev-secret-change-me"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+    PATH: "/home/airflow/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    DBT_HOST: postgres
+    DBT_USER: sl_user
+    DBT_PASSWORD: sl_pass
+    DBT_DBNAME: seoulbikepulse
+    BIKE_API_TEST_MODE: "true"   # 실제 API 키가 있으면 false로 바꾸고 Airflow Variable에 키 등록
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./ingestion:/opt/seoulbikepulse/ingestion
+    - ./dbt:/opt/seoulbikepulse/dbt
+    - ./data_quality:/opt/seoulbikepulse/data_quality
+    - ./data:/opt/seoulbikepulse/data
+    - ./monitoring:/opt/seoulbikepulse/monitoring
+    - ./tests:/opt/seoulbikepulse/tests
+    - airflow_logs:/opt/airflow/logs
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/0_create_dbs.sh:/docker-entrypoint-initdb.d/0_create_dbs.sh
+      - ./docker/init.sql:/opt/schema/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Airflow 3.x는 기본 인증 방식이 "Simple Auth Manager"로 바뀌었다.
+  # 기존 2.x의 `airflow users create` 명령어(FAB 기반)는 3.x의 AirflowSecurityManagerV2와
+  # 호환되지 않아 AttributeError가 발생한다. 대신 사용자는
+  # AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS 환경변수로 정의하고, DB 마이그레이션만 수행한다.
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command: -c "airflow db migrate"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "8080:8080"
+    depends_on:
+      - airflow-init
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on:
+      - airflow-init
+
+  # Airflow 3.x부터 DAG 파싱이 Scheduler에서 완전히 분리되어 별도 컴포넌트(DAG Processor)가
+  # 전담한다. 이 컴포넌트가 없으면 DAG 파일이 문법적으로 정확해도 UI/스케줄러에 전혀 인식되지 않는다.
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    depends_on:
+      - airflow-init
+
+  # Apache Kafka 공식 이미지, KRaft 모드. Confluent Platform 7.6.0은 실제로 Apache Kafka 3.6
+  # 기반이라 "Kafka 4.x"가 아니었음을 확인하고, Apache 공식 4.3.1로 전환했다.
+  # Confluent 전용 기능(Schema Registry, ksqlDB 등)을 쓰지 않으므로 공식 이미지가 더 적합하다.
+  kafka:
+    image: apache/kafka:4.3.1
+    profiles: ["streaming"]
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_LISTENERS: 'CONTROLLER://kafka:29093,PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+      
+  stockout-consumer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.app
+    profiles: ["streaming"]
+    command: python3 kafka/consumer_stockout_detection.py --bootstrap-servers kafka:9092 --dsn "host=postgres dbname=seoulbikepulse user=sl_user password=sl_pass"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    restart: on-failure
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+
+volumes:
+  pg_data:
+  airflow_logs:

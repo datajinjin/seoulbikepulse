@@ -1,0 +1,13 @@
+# 로컬 개발용 더미 credential입니다. 운영 환경 접근 권한과 무관합니다.
+seoulbikepulse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: postgres
+      user: sl_user
+      password: sl_pass
+      port: 5432
+      dbname: seoulbikepulse
+      schema: staging
+      threads: 4

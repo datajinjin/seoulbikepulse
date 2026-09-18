@@ -1,0 +1,14 @@
+FROM apache/airflow:3.3.1-python3.11
+
+USER airflow
+COPY requirements.txt /opt/streamledger/requirements.txt
+RUN pip install --no-cache-dir -r /opt/streamledger/requirements.txt
+RUN pip install --no-cache-dir --upgrade "apache-airflow-providers-fab"
+
+COPY dbt /opt/seoulbikepulse/dbt
+COPY ingestion /opt/seoulbikepulse/ingestion
+COPY data_quality /opt/seoulbikepulse/data_quality
+
+# dbt가 컨테이너 안에서 Postgres에 연결할 수 있도록 profiles.yml을 생성한다.
+RUN mkdir -p /home/airflow/.dbt
+COPY docker/dbt_profiles.yml /home/airflow/.dbt/profiles.yml

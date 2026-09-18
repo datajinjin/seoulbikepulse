@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+dbt/seoulbikepulse/target/
+dbt/seoulbikepulse/logs/
+dbt/seoulbikepulse/dbt_packages/
+.env
+*.log
+data/raw/
+airflow/logs/
+.dbt/

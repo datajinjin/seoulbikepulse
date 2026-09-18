@@ -1,0 +1,60 @@
+=== SeoulBikePulse 실행 증거 로그 ===
+(리뷰 피드백 반영 이후 최종 검증)
+
+1. dbt run (7개 모델, 마스터 데이터 기반 SCD2 포함)
+[0m08:22:10  2 of 7 OK created sql view model staging.stg_station_master .................... [[32mCREATE VIEW[0m in 0.17s]
+[0m08:22:10  1 of 7 OK created sql view model staging.stg_snapshots ......................... [[32mCREATE VIEW[0m in 0.18s]
+[0m08:22:11  4 of 7 OK created sql table model mart.dim_station ............................. [[32mSELECT 303[0m in 0.16s]
+[0m08:22:11  5 of 7 OK created sql table model quarantine.quarantine_snapshots .............. [[32mSELECT 184[0m in 0.21s]
+[0m08:22:11  3 of 7 OK created sql table model core.core_snapshots .......................... [[32mSELECT 13616[0m in 0.25s]
+[0m08:22:11  6 of 7 OK created sql table model mart.dim_date ................................ [[32mSELECT 6[0m in 0.06s]
+[0m08:22:11  7 of 7 OK created sql table model mart.fact_station_hourly ..................... [[32mSELECT 13616[0m in 0.09s]
+[0m08:22:11  [32mCompleted successfully[0m
+[0m08:22:11  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=7
+
+2. dbt test (4개 전부 PASS)
+[0m08:22:14  1 of 4 PASS assert_core_no_anomalies ........................................... [[32mPASS[0m in 0.13s]
+[0m08:22:14  3 of 4 PASS not_null_core_snapshots_station_id ................................. [[32mPASS[0m in 0.13s]
+[0m08:22:14  4 of 4 PASS not_null_stg_snapshots_station_id .................................. [[32mPASS[0m in 0.12s]
+[0m08:22:14  2 of 4 PASS assert_reconciliation .............................................. [[32mPASS[0m in 0.15s]
+[0m08:22:14  [32mCompleted successfully[0m
+[0m08:22:14  Done. PASS=4 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=4
+
+3. SCD2 검증 - 대여소 마스터 메타데이터 3개 이력 이벤트
+ station_id | capacity | district | is_closed | valid_from |  valid_to  | is_current 
+------------+----------+----------+-----------+------------+------------+------------
+ ST-120     |       30 | 강남구   | f         | 2026-08-01 | 2026-09-01 | f
+ ST-120     |       30 | 강남구   | t         | 2026-09-02 |            | t
+ ST-200     |       25 | 강남구   | f         | 2026-08-01 | 2026-08-31 | f
+ ST-200     |       25 | 성동구   | f         | 2026-09-01 |            | t
+ ST-5       |       10 | 서대문구 | f         | 2026-08-01 | 2026-09-02 | f
+ ST-5       |       30 | 서대문구 | f         | 2026-09-03 |            | t
+(6 rows)
+
+
+4. 폐쇄 대여소의 유령 데이터 포착 (ST-120, 폐쇄 이후에도 API가 값을 계속 보고)
+ station_id | snapshot_date | is_closed | parking_bike_cnt 
+------------+---------------+-----------+------------------
+ ST-120     | 2026-09-02    | t         |                8
+ ST-120     | 2026-09-02    | t         |               22
+ ST-120     | 2026-09-02    | t         |               25
+ ST-120     | 2026-09-02    | t         |               20
+(4 rows)
+
+
+5. Self-Healing: 결측 자동 감지 + 자동 복구 (2026-09-05, 10시 API 장애 시뮬레이션)
+[freshness_check] 2026-09-05: 결측 시간대 발견 -> [10]
+[auto_recover] 2026-09-05: 결측 시간대 [10] 자동 복구를 시작합니다
+[auto_recover] 2026-09-05 10시 raw 재적재 완료
+[auto_recover] 2026-09-05: 결측 1개 시간대 전부 복구 완료, dbt test 통과
+[freshness_check] 2026-09-05: 결측 없음   <- 재검증 결과
+
+6. pytest 유닛 테스트
+collecting ... collected 4 items
+
+tests/test_ingestion.py::test_fetch_all_stations_fixture_mode PASSED     [ 25%]
+tests/test_ingestion.py::test_fixture_contains_known_anomalies PASSED    [ 50%]
+tests/test_ingestion.py::test_simulate_hourly_variation_preserves_injected_anomalies PASSED [ 75%]
+tests/test_ingestion.py::test_simulate_hourly_variation_keeps_within_capacity_for_normal_stations PASSED [100%]
+
+============================== 4 passed in 0.05s ===============================
