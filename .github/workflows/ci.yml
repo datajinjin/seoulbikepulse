@@ -92,6 +92,7 @@ jobs:
         run: |
           python3 ingestion/collect_snapshot.py --date 2026-09-05 --hour 9 --out-dir ./data/raw --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
           python3 ingestion/load_raw.py --date 2026-09-05 --hour 9 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          python3 ingestion/collect_snapshot.py --date 2026-09-05 --hour 10 --out-dir ./data/raw --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
           python3 ingestion/collect_snapshot.py --date 2026-09-05 --hour 11 --out-dir ./data/raw --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
           python3 ingestion/load_raw.py --date 2026-09-05 --hour 11 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
           python3 data_quality/freshness_check.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres" || true
