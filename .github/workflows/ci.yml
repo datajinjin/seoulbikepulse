@@ -38,16 +38,13 @@ jobs:
           pip install ruff
 
       - name: Lint
-        run: ruff check ingestion/ data_quality/ kafka/ tests/ --exit-zero
+        run: ruff check ingestion/ data_quality/ kafka/ tests/
 
       - name: Apply schema DDL
         run: PGPASSWORD=postgres psql -h localhost -U postgres -d seoulbikepulse -f docker/init.sql
 
-      - name: Unit tests
+      - name: Unit tests (includes Data Contract breaking/additive schema scenarios)
         run: pytest tests/ -v
-
-      - name: Data Contract validation (breaking/additive schema scenarios)
-        run: pytest tests/test_data_contract.py -v
 
       - name: Build fixture + generate + load a sample snapshot
         run: |

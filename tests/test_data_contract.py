@@ -11,7 +11,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ingestion"))
 
-from data_contract import (  # noqa: E402
+from data_contract import (
     ContractResult,
     ContractViolation,
     validate_batch,

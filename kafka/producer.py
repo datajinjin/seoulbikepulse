@@ -11,6 +11,16 @@ Data Contract 검증(ingestion/data_contract.py)을 collect_snapshot.py(Batch)�
 서로 달라지는 "contract drift"가 생기므로, 검증 로직은 이 한 곳(data_contract.py)에만
 존재해야 한다. 계약을 위반한 레코드는 Kafka로 발행되지 않고 ops.contract_violations에만
 기록된다 — 실시간 이상탐지(consumer)가 애초에 구조가 깨진 데이터를 받는 일이 없게 한다.
+
+주의(수정 이력): 초기 버전은 API 원본 필드만 그대로 Kafka에 실어 보내, 각 스냅샷이
+"언제 관측됐는지"를 나타내는 polled_at 필드가 아예 없었다. 그 결과 consumer
+(consumer_stockout_detection.py)가 재고 고갈 연속 구간의 시작 시각을 알 수 없어
+streak_started_at이 항상 None으로 기록되는 문제가 있었다. 지금은 Kafka로 보내기
+직전에 이 iteration의 실제 폴링 시각을 명시적으로 채워 넣는다.
+
+ADDITIVE_CHANGE(계약에 없던 새 필드 발견)도 초기 버전에서는 print()로만 남겼으나,
+collect_snapshot.py와 동일하게 ops.contract_violations에 영속적으로 기록해
+컨테이너 로그가 사라져도 스키마 변화 이력이 남도록 했다.
 """
 from __future__ import annotations
 
@@ -18,6 +28,7 @@ import argparse
 import json
 import time
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from kafka import KafkaProducer
@@ -49,6 +60,32 @@ def record_violations(dsn: str, pipeline: str, violations: list[dict]) -> None:
                         v["field_name"], v["error_message"], json.dumps(v["raw_payload"], ensure_ascii=False),
                     ),
                 )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def record_additive_change(dsn: str, pipeline: str, new_fields: list[str]) -> None:
+    """계약에 없던 새 필드 발견(ADDITIVE_CHANGE)을 ops.contract_violations에 기록한다.
+    collect_snapshot.py와 동일한 로직 — 두 경로 모두 스키마 변화를 관측 가능하게 남긴다."""
+    if not new_fields:
+        return
+
+    import psycopg
+
+    conn = psycopg.connect(dsn)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO ops.contract_violations
+                   (source, pipeline, violation_type, field_name, error_message, raw_payload)
+                   VALUES (%s, %s, 'ADDITIVE_CHANGE', %s, %s, %s)""",
+                (
+                    "seoul_bike_api", pipeline, ",".join(new_fields),
+                    f"계약에 없던 새 필드 {len(new_fields)}개 발견 (통과시킴)",
+                    json.dumps({"new_fields": new_fields}, ensure_ascii=False),
+                ),
+            )
         conn.commit()
     finally:
         conn.close()
@@ -88,8 +125,17 @@ def main():
                 record_violations(args.dsn, pipeline="kafka", violations=contract_result["violations"])
         if contract_result["additive_fields_seen"]:
             print(f"[data_contract] 새 필드 발견(ADDITIVE_CHANGE, 통과시킴): {contract_result['additive_fields_seen']}")
+            if args.dsn:
+                record_additive_change(args.dsn, pipeline="kafka", new_fields=contract_result["additive_fields_seen"])
 
         stations = contract_result["valid_rows"]
+
+        # 각 스냅샷이 실제로 폴링된 시각을 명시적으로 채운다. 이 값이 없으면
+        # consumer가 "연속 관측 구간이 언제 시작됐는지"를 알 수 없어
+        # streak_started_at이 항상 None이 되는 문제가 있었다.
+        polled_at = datetime.now(timezone.utc).isoformat()
+        for s in stations:
+            s["polled_at"] = polled_at
 
         for s in stations:
             producer.send(args.topic, key=s.get("stationId"), value=s)

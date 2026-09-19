@@ -26,6 +26,7 @@ x-airflow-common: &airflow-common
     - ./monitoring:/opt/seoulbikepulse/monitoring
     - ./tests:/opt/seoulbikepulse/tests
     - airflow_logs:/opt/airflow/logs
+    - ./pyproject.toml:/opt/seoulbikepulse/pyproject.toml
   depends_on:
     postgres:
       condition: service_healthy

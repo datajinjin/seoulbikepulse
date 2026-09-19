@@ -12,16 +12,22 @@ Freshness Monitor DAG — 매시간 실행되어 어제/오늘 날짜의 결측 
         -> [결측 없음] skip (아무 것도 하지 않음)
         -> record_metrics (성공/실패/스킵 여부와 무관하게 항상 실행, Observability 기록)
 
-trigger_rule을 이용해 check_freshness가 실패(=결측 발견)했을 때만 auto_recover가 실행되도록
-분기한다. 실무에서는 여기에 Slack 알림을 추가해 "자동 복구가 실행되었다"는 것을
-사람에게도 통지하는 것이 좋다 (이 프로젝트는 로그 기록 + pipeline_metrics 테이블로 대체).
+record_metrics는 check_freshness의 실패(결측 발견은 정상적인 신호이므로) 자체를
+파이프라인 실패로 취급하지 않는다. auto_recover가 실행됐다면 그 결과(success/failed)를,
+스킵됐다면(결측이 애초에 없었다면) success로 판단한다. recovery_attempted는
+auto_recover가 실제로 스킵되지 않고 실행됐는지로 정확히 판정한다 — 이전에는 복구가
+성공해 결측이 사라지면 recovery_attempted도 false로 남는 문제가 있었다.
+
+Airflow 3.x Task SDK의 dag_run 객체는 get_task_instance()를 지원하지 않아(read-only
+데이터 모델), Python 콜백에서 TaskInstance ORM/DB 조회로 직접 상태를 확인한다
+(seoulbikepulse_batch_dag.py와 동일한 패턴).
 """
 from __future__ import annotations
 
 from datetime import timedelta
 
 import pendulum
-from airflow.sdk import dag
+from airflow.sdk import dag, task
 from airflow.providers.standard.operators.bash import BashOperator
 
 PROJECT_ROOT = "/opt/seoulbikepulse"
@@ -31,7 +37,7 @@ DSN = "host=postgres dbname=seoulbikepulse user=sl_user password=sl_pass"
 
 @dag(
     dag_id="seoulbikepulse_freshness_monitor",
-    schedule="30 * * * *",  # 매시 30분 (정시 수집 DAG가 끝난 뒤 여유를 두고 점검)
+    schedule="30 * * * *",
     start_date=pendulum.datetime(2026, 9, 1, tz="Asia/Seoul"),
     catchup=False,
     default_args={"retries": 1, "retry_delay": timedelta(minutes=2)},
@@ -61,18 +67,55 @@ def seoulbikepulse_freshness_monitor():
         trigger_rule="all_failed",
     )
 
-    # Observability: check_freshness/auto_recover가 성공했든, 실패했든, 스킵됐든
-    # 상관없이(all_done) 항상 실행되어 그날의 상태를 ops.pipeline_metrics에 남긴다.
-    record_metrics = BashOperator(
-        task_id="record_metrics",
-        bash_command=(
-            f"python3 {PROJECT_ROOT}/monitoring/metrics_recorder.py "
-            "--dag-id seoulbikepulse_freshness_monitor "
-            "--date {{ ds }} "
-            f"--dsn \"{DSN}\""
-        ),
-        trigger_rule="all_done",
-    )
+    @task(task_id="record_metrics", trigger_rule="all_done")
+    def record_metrics_task(**context):
+        import subprocess
+
+        from airflow.models import TaskInstance
+        from airflow.utils.session import create_session
+        from airflow.utils.state import State
+
+        dag_run = context["dag_run"]
+        ds = context["ds"]
+
+        with create_session() as session:
+            auto_recover_ti = (
+                session.query(TaskInstance)
+                .filter(
+                    TaskInstance.dag_id == dag_run.dag_id,
+                    TaskInstance.run_id == dag_run.run_id,
+                    TaskInstance.task_id == "auto_recover",
+                )
+                .first()
+            )
+
+        auto_recover_state = auto_recover_ti.state if auto_recover_ti else None
+
+        # auto_recover가 스킵됐다면(결측이 없어서 애초에 안 돌았다면) 정상 흐름 -> success.
+        # 실행됐다면 그 결과(success/failed)를 그대로 반영.
+        if auto_recover_state in (State.SUCCESS, State.SKIPPED, None):
+            status = "success"
+        else:
+            status = "failed"
+
+        # auto_recover가 실제로 스킵되지 않고 실행됐는지로 recovery_attempted를 정확히 판정한다.
+        recovery_attempted = auto_recover_state not in (State.SKIPPED, None)
+
+        cmd = [
+            "python3", f"{PROJECT_ROOT}/monitoring/metrics_recorder.py",
+            "--dag-id", "seoulbikepulse_freshness_monitor",
+            "--date", ds,
+            "--dsn", DSN,
+            "--status", status,
+        ]
+        if recovery_attempted:
+            cmd.append("--recovery-attempted")
+
+        print(f"[record_metrics] auto_recover_state={auto_recover_state} -> status={status}, recovery_attempted={recovery_attempted}")
+        print(f"[record_metrics] running: {' '.join(cmd)}")
+        subprocess.run(cmd, check=True)
+
+    record_metrics = record_metrics_task()
 
     check_freshness >> auto_recover >> record_metrics
 

@@ -17,7 +17,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg
-
 from freshness_check import find_gaps
 
 BASE = Path(__file__).resolve().parent.parent
@@ -25,7 +24,7 @@ BASE = Path(__file__).resolve().parent.parent
 
 def run(cmd: list[str]) -> None:
     print(f"  $ {' '.join(cmd)}")
-    result = subprocess.run(cmd, cwd=BASE, capture_output=True, text=True)
+    result = subprocess.run(cmd, cwd=BASE, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         print(result.stdout[-2000:])
         print(result.stderr[-2000:], file=sys.stderr)

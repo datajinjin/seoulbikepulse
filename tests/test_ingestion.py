@@ -3,8 +3,8 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ingestion"))
 
-from seoul_bike_client import fetch_all_stations  # noqa: E402
-from collect_snapshot import simulate_hourly_variation  # noqa: E402
+from collect_snapshot import simulate_hourly_variation
+from seoul_bike_client import fetch_all_stations
 
 
 def test_fetch_all_stations_fixture_mode():

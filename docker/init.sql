@@ -118,3 +118,14 @@ CREATE TABLE IF NOT EXISTS ops.contract_violations (
 );
 GRANT ALL PRIVILEGES ON ops.contract_violations TO sl_user;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA ops TO sl_user;
+
+
+-- Kafka consumer 재고 고갈 탐지 상태 (consumer 재시작에도 살아남도록 DB에 보존)
+-- 이전에는 Python 메모리(defaultdict)에만 있어 재시작하면 카운트가 사라졌다.
+CREATE TABLE IF NOT EXISTS ops.stockout_state (
+    station_id TEXT PRIMARY KEY,
+    consecutive_zero_count INTEGER NOT NULL DEFAULT 0,
+    streak_started_at TEXT,
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+GRANT ALL PRIVILEGES ON ops.stockout_state TO sl_user;

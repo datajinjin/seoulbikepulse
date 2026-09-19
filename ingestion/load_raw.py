@@ -1,6 +1,6 @@
 """
-Raw Layer 적재기. StreamLedger와 동일한 Idempotency 전략(파티션 delete-then-insert)을
-시간 단위(batch_dt + batch_hour)로 적용한다.
+Raw Layer 적재기. 같은 시간대(batch_dt + batch_hour)를 여러 번 적재해도 결과가 동일하도록,
+파티션 delete-then-insert 전략(기존 파티션 삭제 후 재삽입)을 시간 단위로 적용한다.
 """
 from __future__ import annotations
 

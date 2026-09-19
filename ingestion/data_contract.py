@@ -12,27 +12,36 @@ Kafka/dbt/PostgreSQL downstream으로 퍼지는 것을 ingestion 단계에서 �
     - VALID            : 계약을 완전히 만족
     - ADDITIVE_CHANGE   : 계약을 만족하지만, 계약에 없던 새 필드가 추가로 존재
                           (하위 호환 변경으로 간주 -> 통과시키되 관측 가능하게 로그)
-    - BREAKING_CHANGE   : 필수 필드 누락, null, 또는 타입 불일치
+    - BREAKING_CHANGE   : 필수 필드 누락, null, 타입 불일치, 또는 numeric-string
+                          필드에 숫자로 파싱 불가능한 값
                           (downstream 전파를 차단하고 ops.contract_violations에 기록)
 
 이 레이어는 "구조를 믿을 수 있는가"만 검증한다. "값이 타당한가"(거치율 초과,
 음수 재고 등)는 이 레이어의 책임이 아니고 dbt의 quarantine 레이어가 담당한다.
+
+주의(수정 이력): 초기 버전에서는 rackTotCnt/parkingBikeTotCnt/shared를 단순히
+str로만 선언해, "unknown"이나 "abc" 같은 값도 VALID로 통과시키는 구멍이 있었다.
+그런데 stg_snapshots.sql이 이 필드들을 ::int, ::numeric으로 캐스팅하기 때문에,
+이런 값 하나가 downstream으로 흘러가면 quarantine으로 격리되는 게 아니라
+dbt 모델 전체가 SQL 에러로 실패할 수 있었다. field_validator로 "숫자로 파싱
+가능한 문자열인지"까지 검증하도록 강화해 이 구멍을 막았다.
 """
 from __future__ import annotations
 
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
-# docs/api_spec.md에서 실제 라이브 호출로 확인한 필드/타입을 그대로 반영한다.
-# 좌표만 JSON 숫자(float)로 오고, 나머지 수치형 필드는 전부 문자열로 온다는
-# 비대칭성이 이 계약의 핵심이다 — 이걸 놓치면 정상 데이터를 오탐지하거나
-# 반대로 진짜 이상을 놓친다.
 REQUIRED_FIELDS = [
     "stationId", "stationName", "stationLatitude",
     "stationLongitude", "rackTotCnt", "parkingBikeTotCnt", "shared",
 ]
+
+# 이 필드들은 문자열 타입이지만 숫자를 담는다("10", "-3", "10.5" 등).
+# "unknown", "abc" 같은 파싱 불가능한 값은 여기서 BREAKING_CHANGE로 막아야
+# downstream의 ::int, ::numeric 캐스팅이 안전해진다.
+NUMERIC_STRING_FIELDS = ["rackTotCnt", "parkingBikeTotCnt", "shared"]
 
 
 class ContractResult(str, Enum):
@@ -51,6 +60,33 @@ class SeoulBikeStationContract(BaseModel):
     rackTotCnt: str
     parkingBikeTotCnt: str
     shared: str
+
+    @field_validator("rackTotCnt", "parkingBikeTotCnt", "shared")
+    @classmethod
+    def must_be_numeric_string(cls, v: str, info) -> str:
+        # 빈 문자열은 quarantine.quarantine_snapshots의 missing_or_zero_rack_total 등
+        # 기존 "값이 없다" 카테고리가 담당하는 알려진 케이스다 (실제 fixture에서 재현 확인,
+        # ST-81 사례). Contract는 이걸 통과시키고, "unknown", "abc" 같은 진짜 예상 밖의
+        # 파싱 불가능한 값만 차단한다.
+        if v == "":
+            return v
+        try:
+            float(v)
+        except (TypeError, ValueError):
+            raise ValueError(f"'{v}'는 숫자로 파싱할 수 없는 문자열입니다 (numeric-string이어야 함)")
+        return v
+
+    @field_validator("stationLatitude", "stationLongitude")
+    @classmethod
+    def coordinate_str_must_be_numeric(cls, v: float | str) -> float | str:
+        # float로 온 경우는 이미 유효한 숫자다. str로 온 경우("0" 같은 미배정 표현)만
+        # 검증한다 — "hello" 같은 값이 str 경로로 몰래 통과하는 것을 막는다.
+        if isinstance(v, str):
+            try:
+                float(v)
+            except (TypeError, ValueError):
+                raise ValueError(f"'{v}'는 숫자로 파싱할 수 없는 좌표 문자열입니다")
+        return v
 
 
 class ContractViolation(Exception):
@@ -71,8 +107,7 @@ def validate_station(payload: dict[str, Any]) -> tuple[ContractResult, SeoulBike
         (결과분류, 검증통과한 모델 또는 None, 새로 발견된 필드 목록)
 
     레코드 단위로 검증한다 — 300개 대여소 중 1개가 위반이어도 나머지는
-    영향받지 않는다. quarantine.quarantine_snapshots가 이미 이 방식(개별
-    레코드 격리)을 쓰고 있으므로, Data Contract도 같은 철학을 따른다.
+    영향받지 않는다.
     """
     try:
         model = SeoulBikeStationContract.model_validate(payload)
@@ -82,10 +117,13 @@ def validate_station(payload: dict[str, Any]) -> tuple[ContractResult, SeoulBike
         field_name = ".".join(str(p) for p in first["loc"]) if first["loc"] else None
 
         # missing(필드 자체가 없음)과 none은 Pydantic이 서로 다른 error type으로 구분해준다.
+        # numeric-string 파싱 실패(우리가 추가한 field_validator)는 'value_error' 타입으로 온다.
         if first["type"] == "missing":
             violation_type = "MISSING_FIELD"
         elif "none" in first["type"] or first.get("input") is None:
             violation_type = "NULL_VALUE"
+        elif first["type"] == "value_error":
+            violation_type = "NON_NUMERIC_STRING"
         else:
             violation_type = "TYPE_MISMATCH"
 

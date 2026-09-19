@@ -11,19 +11,24 @@ Data Contract 검증(ingestion/data_contract.py)을 API 응답을 받은 직후,
 레코드(BREAKING_CHANGE)는 raw 파일에 절대 쓰이지 않고 ops.contract_violations에만
 기록된다 — kafka/producer.py도 동일한 계약 모듈을 공유해 두 경로의 검증 규칙이
 시간이 지나며 어긋나는 것을 막는다.
+
+주의(수정 이력): ADDITIVE_CHANGE(계약에 없던 새 필드 발견)는 초기 버전에서 print()로만
+남겼다. 컨테이너 로그가 사라지면 이 기록도 함께 사라져 "관측 가능하게 한다"는 설계
+의도와 실제 구현이 어긋났다. 지금은 BREAKING_CHANGE와 마찬가지로 ops.contract_violations
+테이블에 violation_type='ADDITIVE_CHANGE'로 영속적으로 기록한다.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import random
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import sys
 sys.path.append(str(Path(__file__).resolve().parent))
-from seoul_bike_client import fetch_all_stations  # noqa: E402
-from data_contract import validate_batch  # noqa: E402
+from data_contract import validate_batch
+from seoul_bike_client import fetch_all_stations
 
 
 def simulate_hourly_variation(stations: list[dict], hour: int, seed: int) -> list[dict]:
@@ -54,7 +59,6 @@ def simulate_hourly_variation(stations: list[dict], hour: int, seed: int) -> lis
             continue
 
         if is_morning_rush:
-            # 출근 시간: 주거지 대여소는 자전거가 빠짐 (역 방향 대여소는 반대) -> 단순화해 전반적으로 감소 편향
             delta = rng.randint(-rack, 2)
         elif is_evening_rush:
             delta = rng.randint(-2, rack)
@@ -69,7 +73,7 @@ def simulate_hourly_variation(stations: list[dict], hour: int, seed: int) -> lis
 
 
 def record_violations(dsn: str, pipeline: str, violations: list[dict]) -> None:
-    """Data Contract 위반을 ops.contract_violations에 기록한다.
+    """Data Contract 위반(BREAKING_CHANGE)을 ops.contract_violations에 기록한다.
     quarantine.quarantine_snapshots(값의 타당성 위반)와는 별도의 테이블이다 —
     이건 '구조를 믿을 수 없는' 경우이기 때문이다."""
     if not violations:
@@ -95,6 +99,35 @@ def record_violations(dsn: str, pipeline: str, violations: list[dict]) -> None:
         conn.close()
 
 
+def record_additive_change(dsn: str, pipeline: str, new_fields: list[str]) -> None:
+    """계약에 없던 새 필드 발견(ADDITIVE_CHANGE)을 ops.contract_violations에 기록한다.
+    테이블 이름은 'violations'지만, ContractResult의 세 분류(VALID/ADDITIVE_CHANGE/
+    BREAKING_CHANGE) 중 스키마 변화가 관측된 이벤트 전체를 이 테이블에 모아 관측
+    가능하게 하는 것이 목적이다. print()로만 남기면 컨테이너 로그가 사라질 때
+    이 기록도 함께 사라진다."""
+    if not new_fields:
+        return
+
+    import psycopg
+
+    conn = psycopg.connect(dsn)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO ops.contract_violations
+                   (source, pipeline, violation_type, field_name, error_message, raw_payload)
+                   VALUES (%s, %s, 'ADDITIVE_CHANGE', %s, %s, %s)""",
+                (
+                    "seoul_bike_api", pipeline, ",".join(new_fields),
+                    f"계약에 없던 새 필드 {len(new_fields)}개 발견 (통과시킴)",
+                    json.dumps({"new_fields": new_fields}, ensure_ascii=False),
+                ),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def collect_snapshot(
     date: str, hour: int, out_dir: str, api_key: str | None, live: bool, dsn: str | None = None,
 ) -> Path:
@@ -112,6 +145,8 @@ def collect_snapshot(
             record_violations(dsn, pipeline="batch", violations=contract_result["violations"])
     if contract_result["additive_fields_seen"]:
         print(f"[data_contract] 새 필드 발견(ADDITIVE_CHANGE, 통과시킴): {contract_result['additive_fields_seen']}")
+        if dsn:
+            record_additive_change(dsn, pipeline="batch", new_fields=contract_result["additive_fields_seen"])
 
     stations = contract_result["valid_rows"]
 
