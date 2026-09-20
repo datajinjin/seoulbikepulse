@@ -94,4 +94,23 @@ jobs:
           python3 ingestion/load_raw.py --date 2026-09-05 --hour 11 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
           python3 data_quality/freshness_check.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres" || true
           python3 data_quality/auto_recover.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
-          python3 data_quality/freshness_check.py --date 2026-09-05 --dsn "host=localhost dbname=seoulbikepulse user=postgres password=postgres"
+          echo "--- 10시(recoverable)가 raw replay로 정상 복구됐는지 확인 ---"
+          python3 -c "
+          import psycopg
+          conn = psycopg.connect('host=localhost dbname=seoulbikepulse user=postgres password=postgres')
+          with conn.cursor() as cur:
+              cur.execute(\"SELECT count(*) FROM raw.station_snapshots WHERE batch_dt = '2026-09-05' AND batch_hour = 10\")
+              count = cur.fetchone()[0]
+              assert count > 0, f'10시 데이터가 복구되지 않음 (count={count})'
+              print(f'10시 복구 확인: {count}건 존재')
+          "
+          echo "--- 나머지 시간대(0~8,12~23시)는 raw 원본이 없으므로 ops.data_gaps에 영구 결측으로 기록됐는지 확인 ---"
+          python3 -c "
+          import psycopg
+          conn = psycopg.connect('host=localhost dbname=seoulbikepulse user=postgres password=postgres')
+          with conn.cursor() as cur:
+              cur.execute(\"SELECT count(*) FROM ops.data_gaps WHERE batch_dt = '2026-09-05'\")
+              count = cur.fetchone()[0]
+              assert count == 21, f'영구 결측 건수가 예상과 다름 (expected=21, actual={count})'
+              print(f'영구 결측 기록 확인: {count}건')
+          "
