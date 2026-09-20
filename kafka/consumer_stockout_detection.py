@@ -27,6 +27,7 @@ import argparse
 import json
 
 import psycopg
+
 from kafka import KafkaConsumer
 
 

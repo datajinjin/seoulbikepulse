@@ -26,16 +26,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 from kafka import KafkaProducer
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ingestion"))
-from seoul_bike_client import fetch_all_stations  # noqa: E402
-from data_contract import validate_batch  # noqa: E402
+from data_contract import validate_batch
+from seoul_bike_client import fetch_all_stations
 
 
 def record_violations(dsn: str, pipeline: str, violations: list[dict]) -> None:
