@@ -3,7 +3,7 @@ FROM apache/airflow:3.3.1-python3.11
 USER airflow
 COPY requirements.txt /opt/seoulbikepulse/requirements.txt
 RUN pip install --no-cache-dir -r /opt/seoulbikepulse/requirements.txt
-RUN pip install --no-cache-dir --upgrade "apache-airflow-providers-fab"
+# apache-airflow-providers-fab 업그레이드 제거 시도 (Simple Auth Manager를 쓰므로 불필요할 가능성)
 
 COPY dbt /opt/seoulbikepulse/dbt
 COPY ingestion /opt/seoulbikepulse/ingestion

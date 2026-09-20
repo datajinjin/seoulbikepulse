@@ -5,8 +5,13 @@ CREATE SCHEMA IF NOT EXISTS mart;
 CREATE SCHEMA IF NOT EXISTS quarantine;
 CREATE SCHEMA IF NOT EXISTS ops;
 
--- 원본 대여소 스냅샷 (append-only). 페이지네이션 중복이 그대로 들어올 수 있어
--- 기본키를 두지 않고 (station_id, batch_dt, batch_hour, polled_at)로 식별한다.
+-- 원본 대여소 스냅샷. 파티션(batch_dt, batch_hour) 단위로 재적재(delete-then-insert)한다 —
+-- append-only가 아니라 "idempotent overwrite" 방식이다 (같은 파티션을 몇 번 재적재해도
+-- 항상 동일한 최종 상태가 되는 것이 목표이지, 과거 이력을 전부 보존하는 것이 목표가 아니다).
+-- 실제 raw 원본 파일(JSONL)도 같은 이유로 같은 경로를 덮어쓴다. 완전한 append-only 불변
+-- 저장소(예: run_id별 별도 경로 보존)는 이 프로젝트의 범위를 넘어서는 확장 지점으로 남겨둔다
+-- (docs/tradeoffs.md 참고). 기본키를 두지 않고 (station_id, batch_dt, batch_hour, polled_at)로
+-- 식별한다 — 페이지네이션 중복이 그대로 들어올 수 있기 때문이다.
 CREATE TABLE IF NOT EXISTS raw.station_snapshots (
     station_id          TEXT,
     station_name        TEXT,
@@ -15,11 +20,13 @@ CREATE TABLE IF NOT EXISTS raw.station_snapshots (
     rack_total_cnt      TEXT,
     parking_bike_cnt    TEXT,
     shared_ratio        TEXT,
-    polled_at           TIMESTAMPTZ,
+    polled_at           TIMESTAMPTZ,   -- Airflow가 의도한 논리적 배치 시각(scheduled_for)
+    observed_at         TIMESTAMPTZ,   -- API를 실제로 호출한 현재 시각 (live 모드에서만 polled_at과 다를 수 있음)
     batch_dt            DATE NOT NULL,
     batch_hour          INTEGER NOT NULL,
     loaded_at           TIMESTAMPTZ DEFAULT now()
 );
+
 CREATE INDEX IF NOT EXISTS idx_raw_snap_batch ON raw.station_snapshots(batch_dt, batch_hour);
 CREATE INDEX IF NOT EXISTS idx_raw_snap_station ON raw.station_snapshots(station_id);
 

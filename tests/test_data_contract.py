@@ -100,3 +100,60 @@ def test_validate_batch_isolates_violations_per_record():
     assert result["valid_count"] == 1
     assert result["violation_count"] == 1
     assert result["violations"][0]["violation_type"] == "NULL_VALUE"
+
+def test_decimal_string_rejected_for_integer_field():
+    """rackTotCnt는 dbt에서 ::int로 캐스팅되므로, "10.5" 같은 소수 문자열은
+    float()로는 파싱되지만 정수가 아니므로 차단해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["rackTotCnt"] = "10.5"
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NON_NUMERIC_STRING"
+    assert exc_info.value.field_name == "rackTotCnt"
+
+
+def test_nan_rejected_even_though_float_parses_it():
+    """float("nan")은 파이썬에서 정상 파싱되지만, Postgres numeric/int
+    캐스팅은 nan을 거부하므로 Contract 단계에서 차단해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["rackTotCnt"] = "nan"
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NON_NUMERIC_STRING"
+
+
+def test_inf_rejected_even_though_float_parses_it():
+    """float("inf")도 nan과 동일한 이유로 차단해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["rackTotCnt"] = "inf"
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NON_NUMERIC_STRING"
+
+
+def test_decimal_string_allowed_for_shared_field():
+    """shared는 dbt에서 ::numeric으로 캐스팅되므로, rackTotCnt와 달리
+    소수 문자열이 정상적으로 통과해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["shared"] = "10.5"
+
+    result, _model, _new_fields = validate_station(payload)
+    assert result == ContractResult.VALID
+
+
+def test_nan_coordinate_is_rejected():
+    """좌표가 nan이면 float | str 유니온을 통과하더라도, ::numeric 캐스팅이
+    깨지므로 Contract 단계에서 차단해야 한다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["stationLatitude"] = "nan"
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NON_NUMERIC_STRING"

@@ -12,10 +12,16 @@ Data Contract 검증(ingestion/data_contract.py)을 API 응답을 받은 직후,
 기록된다 — kafka/producer.py도 동일한 계약 모듈을 공유해 두 경로의 검증 규칙이
 시간이 지나며 어긋나는 것을 막는다.
 
-주의(수정 이력): ADDITIVE_CHANGE(계약에 없던 새 필드 발견)는 초기 버전에서 print()로만
-남겼다. 컨테이너 로그가 사라지면 이 기록도 함께 사라져 "관측 가능하게 한다"는 설계
-의도와 실제 구현이 어긋났다. 지금은 BREAKING_CHANGE와 마찬가지로 ops.contract_violations
-테이블에 violation_type='ADDITIVE_CHANGE'로 영속적으로 기록한다.
+주의(수정 이력, 2차): 이전 버전은 --live 여부와 무관하게 polled_at을 항상
+"date+hour(logical)"로 채웠다. 이 API는 과거 시점 조회를 지원하지 않는다는 것이
+이 프로젝트의 핵심 전제인데, live=True인 상태로 Airflow catchup이 과거
+logical_date를 실행하면 "지금 호출한 API 응답"을 "과거 시각에 관측한 것"처럼
+기록해 과거 데이터를 사실상 위조하게 되는 문제가 있었다.
+지금은 (1) observed_at(API를 실제로 호출한 현재 시각)과 scheduled_for(Airflow가
+의도한 논리적 배치 시각)를 분리해서 각각 기록하고, (2) live=True인데
+scheduled_for가 관측 시각(observed_at)보다 1시간 이상 과거라면 명시적으로
+에러를 내서 이 위조 상황 자체를 차단한다. fixture 모드(live=False)는 애초에
+"논리적 시각의 값을 시뮬레이션한다"는 게 목적이므로 이 제약을 적용하지 않는다.
 """
 from __future__ import annotations
 
@@ -23,12 +29,18 @@ import argparse
 import json
 import random
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
 from data_contract import validate_batch
 from seoul_bike_client import fetch_all_stations
+
+
+class LiveCatchupNotAllowedError(Exception):
+    """live 모드에서 과거 logical_date로 API를 호출하려 할 때 발생한다.
+    이 API는 과거 시점 조회를 지원하지 않으므로, 현재 응답을 과거 시각인 것처럼
+    기록하는 것은 데이터를 위조하는 것과 같다."""
 
 
 def simulate_hourly_variation(stations: list[dict], hour: int, seed: int) -> list[dict]:
@@ -45,15 +57,13 @@ def simulate_hourly_variation(stations: list[dict], hour: int, seed: int) -> lis
             rack = int(s.get("rackTotCnt") or 0)
             parking = int(s.get("parkingBikeTotCnt") or 0)
         except ValueError:
-            varied.append(s)  # 원본 이상값(빈 문자열 등)은 그대로 통과시켜 품질검증 단계에서 잡히게 한다
+            varied.append(s)
             continue
 
         if rack <= 0:
             varied.append(s)
             continue
 
-        # 원본 fixture에 의도적으로 주입한 이상값(음수/초과값)은 상류 시스템의 지속적인 버그를
-        # 재현하는 것이므로, 시간대 변동 로직으로 '고쳐버리지' 않고 그대로 유지한다.
         if parking < 0 or parking > rack:
             varied.append(s)
             continue
@@ -73,9 +83,6 @@ def simulate_hourly_variation(stations: list[dict], hour: int, seed: int) -> lis
 
 
 def record_violations(dsn: str, pipeline: str, violations: list[dict]) -> None:
-    """Data Contract 위반(BREAKING_CHANGE)을 ops.contract_violations에 기록한다.
-    quarantine.quarantine_snapshots(값의 타당성 위반)와는 별도의 테이블이다 —
-    이건 '구조를 믿을 수 없는' 경우이기 때문이다."""
     if not violations:
         return
 
@@ -100,11 +107,6 @@ def record_violations(dsn: str, pipeline: str, violations: list[dict]) -> None:
 
 
 def record_additive_change(dsn: str, pipeline: str, new_fields: list[str]) -> None:
-    """계약에 없던 새 필드 발견(ADDITIVE_CHANGE)을 ops.contract_violations에 기록한다.
-    테이블 이름은 'violations'지만, ContractResult의 세 분류(VALID/ADDITIVE_CHANGE/
-    BREAKING_CHANGE) 중 스키마 변화가 관측된 이벤트 전체를 이 테이블에 모아 관측
-    가능하게 하는 것이 목적이다. print()로만 남기면 컨테이너 로그가 사라질 때
-    이 기록도 함께 사라진다."""
     if not new_fields:
         return
 
@@ -131,10 +133,20 @@ def record_additive_change(dsn: str, pipeline: str, new_fields: list[str]) -> No
 def collect_snapshot(
     date: str, hour: int, out_dir: str, api_key: str | None, live: bool, dsn: str | None = None,
 ) -> Path:
+    # observed_at: API를 실제로 호출하는 이 순간의 현재 시각.
+    # scheduled_for: Airflow가 이 태스크에 부여한 논리적 배치 시각(date+hour).
+    observed_at = datetime.now(timezone.utc)
+    scheduled_for = datetime.strptime(f"{date} {hour:02d}:00:00", "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+
+    if live and scheduled_for < observed_at - timedelta(hours=1):
+        raise LiveCatchupNotAllowedError(
+            f"live 모드에서 과거 logical_date(scheduled_for={scheduled_for.isoformat()})로 실행할 수 없습니다. "
+            f"이 API는 과거 시점 조회를 지원하지 않으므로, 지금(observed_at={observed_at.isoformat()}) "
+            "호출한 응답을 과거 시각인 것처럼 기록하면 데이터가 위조됩니다."
+        )
+
     raw_stations = fetch_all_stations(api_key=api_key, test_mode=not live)
 
-    # Data Contract 검증: 다운스트림 가공(시간대 시뮬레이션)보다 먼저 적용한다.
-    # API 응답 그 자체의 구조를 검증하는 것이 목적이라, 시뮬레이션으로 값이 바뀌기 전에 걸러야 한다.
     contract_result = validate_batch(raw_stations)
     if contract_result["violation_count"] > 0:
         print(
@@ -153,14 +165,16 @@ def collect_snapshot(
     if not live:
         stations = simulate_hourly_variation(stations, hour, seed=hash(date) % 10_000)
 
-    polled_at = datetime.strptime(f"{date} {hour:02d}:00:00", "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
-
     out_path = Path(out_dir) / f"dt={date}" / f"hour={hour:02d}" / "stations.jsonl"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as f:
         for s in stations:
             row = dict(s)
-            row["polled_at"] = polled_at.isoformat()
+            # polled_at은 하위 호환을 위해 scheduled_for(논리적 시각)를 유지하되,
+            # observed_at을 별도 필드로 명시해 "실제로 언제 API를 호출했는지"를
+            # 항상 함께 남긴다.
+            row["polled_at"] = scheduled_for.isoformat()
+            row["observed_at"] = observed_at.isoformat()
             row["batch_dt"] = date
             row["batch_hour"] = hour
             f.write(json.dumps(row, ensure_ascii=False) + "\n")

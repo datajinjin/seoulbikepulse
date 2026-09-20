@@ -1,60 +1,103 @@
 === SeoulBikePulse 실행 증거 로그 ===
-(리뷰 피드백 반영 이후 최종 검증)
+(2차 리뷰 피드백 8개 항목 반영 이후 최종 검증)
 
-1. dbt run (7개 모델, 마스터 데이터 기반 SCD2 포함)
-[0m08:22:10  2 of 7 OK created sql view model staging.stg_station_master .................... [[32mCREATE VIEW[0m in 0.17s]
-[0m08:22:10  1 of 7 OK created sql view model staging.stg_snapshots ......................... [[32mCREATE VIEW[0m in 0.18s]
-[0m08:22:11  4 of 7 OK created sql table model mart.dim_station ............................. [[32mSELECT 303[0m in 0.16s]
-[0m08:22:11  5 of 7 OK created sql table model quarantine.quarantine_snapshots .............. [[32mSELECT 184[0m in 0.21s]
-[0m08:22:11  3 of 7 OK created sql table model core.core_snapshots .......................... [[32mSELECT 13616[0m in 0.25s]
-[0m08:22:11  6 of 7 OK created sql table model mart.dim_date ................................ [[32mSELECT 6[0m in 0.06s]
-[0m08:22:11  7 of 7 OK created sql table model mart.fact_station_hourly ..................... [[32mSELECT 13616[0m in 0.09s]
-[0m08:22:11  [32mCompleted successfully[0m
-[0m08:22:11  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=7
+## 1. Data Contract — numeric-string 검증 강화 (필드별 세분화)
 
-2. dbt test (4개 전부 PASS)
-[0m08:22:14  1 of 4 PASS assert_core_no_anomalies ........................................... [[32mPASS[0m in 0.13s]
-[0m08:22:14  3 of 4 PASS not_null_core_snapshots_station_id ................................. [[32mPASS[0m in 0.13s]
-[0m08:22:14  4 of 4 PASS not_null_stg_snapshots_station_id .................................. [[32mPASS[0m in 0.12s]
-[0m08:22:14  2 of 4 PASS assert_reconciliation .............................................. [[32mPASS[0m in 0.15s]
-[0m08:22:14  [32mCompleted successfully[0m
-[0m08:22:14  Done. PASS=4 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=4
+rackTotCnt=10.5 (decimal, should REJECT): BLOCKED (NON_NUMERIC_STRING)
+parkingBikeTotCnt=2.5 (decimal, should REJECT): BLOCKED (NON_NUMERIC_STRING)
+rackTotCnt=nan (should REJECT): BLOCKED (NON_NUMERIC_STRING)
+rackTotCnt=inf (should REJECT): BLOCKED (NON_NUMERIC_STRING)
+stationLatitude=nan (should REJECT): BLOCKED (NON_NUMERIC_STRING)
+shared=10.5 (decimal, should PASS): PASS (ContractResult.VALID)
+shared=nan (should REJECT): BLOCKED (NON_NUMERIC_STRING)
+rackTotCnt=10 (integer, should PASS): PASS (ContractResult.VALID)
+rackTotCnt=-3 (negative integer, should PASS, quarantine later): PASS (ContractResult.VALID)
 
-3. SCD2 검증 - 대여소 마스터 메타데이터 3개 이력 이벤트
- station_id | capacity | district | is_closed | valid_from |  valid_to  | is_current 
-------------+----------+----------+-----------+------------+------------+------------
- ST-120     |       30 | 강남구   | f         | 2026-08-01 | 2026-09-01 | f
- ST-120     |       30 | 강남구   | t         | 2026-09-02 |            | t
- ST-200     |       25 | 강남구   | f         | 2026-08-01 | 2026-08-31 | f
- ST-200     |       25 | 성동구   | f         | 2026-09-01 |            | t
- ST-5       |       10 | 서대문구 | f         | 2026-08-01 | 2026-09-02 | f
- ST-5       |       30 | 서대문구 | f         | 2026-09-03 |            | t
-(6 rows)
+## 2. pytest 전체 (11개, Data Contract 필드별 검증 회귀 테스트 포함)
 
+collected 11 items
 
-4. 폐쇄 대여소의 유령 데이터 포착 (ST-120, 폐쇄 이후에도 API가 값을 계속 보고)
- station_id | snapshot_date | is_closed | parking_bike_cnt 
-------------+---------------+-----------+------------------
- ST-120     | 2026-09-02    | t         |                8
- ST-120     | 2026-09-02    | t         |               22
- ST-120     | 2026-09-02    | t         |               25
- ST-120     | 2026-09-02    | t         |               20
-(4 rows)
+tests/test_data_contract.py::test_valid_payload_passes PASSED
+tests/test_data_contract.py::test_missing_required_field_is_rejected PASSED
+tests/test_data_contract.py::test_type_mismatch_is_rejected PASSED
+tests/test_data_contract.py::test_unexpected_new_field_is_additive_change_and_passes PASSED
+tests/test_data_contract.py::test_null_value_is_rejected_distinctly_from_missing PASSED
+tests/test_data_contract.py::test_validate_batch_isolates_violations_per_record PASSED
+tests/test_data_contract.py::test_decimal_string_rejected_for_integer_field PASSED
+tests/test_data_contract.py::test_nan_rejected_even_though_float_parses_it PASSED
+tests/test_data_contract.py::test_inf_rejected_even_though_float_parses_it PASSED
+tests/test_data_contract.py::test_decimal_string_allowed_for_shared_field PASSED
+tests/test_data_contract.py::test_nan_coordinate_is_rejected PASSED
 
+11 passed in 0.39s
 
-5. Self-Healing: 결측 자동 감지 + 자동 복구 (2026-09-05, 10시 API 장애 시뮬레이션)
-[freshness_check] 2026-09-05: 결측 시간대 발견 -> [10]
-[auto_recover] 2026-09-05: 결측 시간대 [10] 자동 복구를 시작합니다
-[auto_recover] 2026-09-05 10시 raw 재적재 완료
-[auto_recover] 2026-09-05: 결측 1개 시간대 전부 복구 완료, dbt test 통과
-[freshness_check] 2026-09-05: 결측 없음   <- 재검증 결과
+## 3. Kafka Consumer — 트랜잭션 원자성 + threshold 완화 재검증
 
-6. pytest 유닛 테스트
-collecting ... collected 4 items
+producer 4회 실행 (1차):
+[ALERT] out_of_bikes station=ST-4 streak_started_at=2026-09-20T10:37:45.273119+00:00
+... (총 16개 대여소, streak_started_at 실제 타임스탬프 포함)
 
-tests/test_ingestion.py::test_fetch_all_stations_fixture_mode PASSED     [ 25%]
-tests/test_ingestion.py::test_fixture_contains_known_anomalies PASSED    [ 50%]
-tests/test_ingestion.py::test_simulate_hourly_variation_preserves_injected_anomalies PASSED [ 75%]
-tests/test_ingestion.py::test_simulate_hourly_variation_keeps_within_capacity_for_normal_stations PASSED [100%]
+producer 4회 재실행 (2차, 동일 데이터로 idempotency 검증):
+station_id | count
+ST-271     |     1
+ST-134     |     1
+ST-279     |     1
+ST-267     |     1
+ST-184     |     1
 
-============================== 4 passed in 0.05s ===============================
+-> count가 항상 1로 유지됨. 트랜잭션 원자화 + streak_started_at 유니크 키가
+   재실행/재처리 상황에서도 중복 alert를 정확히 막는 것을 확인.
+
+## 4. live mode observed_at / scheduled_for 분리 검증
+
+정상 fixture 모드 실행:
+[collect_snapshot] date=2026-09-01 hour=8 -> .../stations.jsonl
+
+raw 파일 내용 (observed_at이 실제 실행 시각으로 정확히 기록됨):
+{"stationId": "ST-1", ..., "polled_at": "2026-09-01T08:00:00+00:00",
+ "observed_at": "2026-09-20T10:40:01.335806+00:00", ...}
+
+live 모드 + 과거 logical_date 실행 -> 정확히 차단됨:
+LiveCatchupNotAllowedError: live 모드에서 과거 logical_date
+(scheduled_for=2026-09-01T08:00:00+00:00)로 실행할 수 없습니다.
+이 API는 과거 시점 조회를 지원하지 않으므로, 지금
+(observed_at=2026-09-20T10:40:12.033176+00:00) 호출한 응답을
+과거 시각인 것처럼 기록하면 데이터가 위조됩니다.
+
+## 5. raw.station_snapshots에 observed_at 컬럼 반영 후 dbt 회귀 테스트
+
+station_id | polled_at              | observed_at
+ST-1       | 2026-09-01 08:00:00+00 | 2026-09-20 10:44:00.169538+00
+ST-2       | 2026-09-01 08:00:00+00 | 2026-09-20 10:44:00.169538+00
+ST-3       | 2026-09-01 08:00:00+00 | 2026-09-20 10:44:00.169538+00
+
+dbt run: Done. PASS=4 WARN=0 ERROR=0 SKIP=0 TOTAL=4 (staging/core/quarantine)
+dbt test: Done. PASS=4 WARN=0 ERROR=0 SKIP=0 TOTAL=4
+
+## 6. Self-Healing: freshness_check의 expected_hours 재설계 검증
+
+시나리오 A — 정상 재생 가능 결측:
+[freshness_check] 2026-09-16: 재생 가능한 결측 -> [10] (raw 원본 존재, 재적재로 복구)
+[auto_recover] 2026-09-16: recoverable 1건 재생 완료, unrecoverable 0건 영구 결측으로 기록됨
+[freshness_check] 2026-09-16: 결측 없음   <- 재검증 통과
+
+시나리오 B — 하루 전체 결측 (2차 수정으로 새로 잡을 수 있게 된 케이스):
+[freshness_check] 2026-09-10: 영구 결측 -> [0, 1, 2, ..., 23] (raw 원본 없음, 복구 불가)
+
+-> 초기 버전(min~max 관측 범위 검사)이었다면 observed_hours가 완전히
+   비어 있어 "결측 없음"으로 잘못 판정했을 케이스. expected_hours
+   기반으로 재설계한 뒤, 24시간 전체가 정확히 결측으로 잡히는 것을 확인.
+
+## 7. Lint — CI Quality Gate 실질화
+
+Before: ruff check ... --exit-zero (lint 오류가 있어도 CI가 무조건 성공)
+After:  ruff check ... (실제 25건의 lint 오류를 전부 수정한 뒤 gate로 활용)
+
+$ ruff check ingestion/ data_quality/ kafka/ tests/
+All checks passed!
+
+## 8. GitHub Actions CI 전체 통과
+
+Status: Success
+Total duration: 56s
+lint-and-test: PASSED

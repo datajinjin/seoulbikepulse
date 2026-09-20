@@ -12,22 +12,25 @@ Kafka/dbt/PostgreSQL downstream으로 퍼지는 것을 ingestion 단계에서 �
     - VALID            : 계약을 완전히 만족
     - ADDITIVE_CHANGE   : 계약을 만족하지만, 계약에 없던 새 필드가 추가로 존재
                           (하위 호환 변경으로 간주 -> 통과시키되 관측 가능하게 로그)
-    - BREAKING_CHANGE   : 필수 필드 누락, null, 타입 불일치, 또는 numeric-string
-                          필드에 숫자로 파싱 불가능한 값
+    - BREAKING_CHANGE   : 필수 필드 누락, null, 타입 불일치, 또는 downstream 캐스팅이
+                          실패할 값(비정수 문자열, nan/inf 등)
                           (downstream 전파를 차단하고 ops.contract_violations에 기록)
 
 이 레이어는 "구조를 믿을 수 있는가"만 검증한다. "값이 타당한가"(거치율 초과,
 음수 재고 등)는 이 레이어의 책임이 아니고 dbt의 quarantine 레이어가 담당한다.
 
-주의(수정 이력): 초기 버전에서는 rackTotCnt/parkingBikeTotCnt/shared를 단순히
-str로만 선언해, "unknown"이나 "abc" 같은 값도 VALID로 통과시키는 구멍이 있었다.
-그런데 stg_snapshots.sql이 이 필드들을 ::int, ::numeric으로 캐스팅하기 때문에,
-이런 값 하나가 downstream으로 흘러가면 quarantine으로 격리되는 게 아니라
-dbt 모델 전체가 SQL 에러로 실패할 수 있었다. field_validator로 "숫자로 파싱
-가능한 문자열인지"까지 검증하도록 강화해 이 구멍을 막았다.
+주의(수정 이력, 2차): 초기 버전은 rackTotCnt/parkingBikeTotCnt/shared를 전부
+"float()로 파싱 가능한 문자열"이라는 동일한 기준으로 검증했다. 그런데
+stg_snapshots.sql을 다시 확인해보니 rackTotCnt/parkingBikeTotCnt는 ::int로,
+shared/좌표는 ::numeric으로 캐스팅되고 있었다 — "10.5"는 float()로는 파싱되지만
+Postgres의 ::int 캐스팅은 실패시킨다. 또한 float("nan"), float("inf")가
+파이썬에서는 정상적으로 파싱되지만 Postgres numeric은 이런 값을 거부한다.
+그래서 필드를 downstream 캐스팅 대상(정수 vs 소수)별로 나누고, 유한성(finite)
+검사를 추가했다.
 """
 from __future__ import annotations
 
+import math
 from enum import Enum
 from typing import Any
 
@@ -38,16 +41,28 @@ REQUIRED_FIELDS = [
     "stationLongitude", "rackTotCnt", "parkingBikeTotCnt", "shared",
 ]
 
-# 이 필드들은 문자열 타입이지만 숫자를 담는다("10", "-3", "10.5" 등).
-# "unknown", "abc" 같은 파싱 불가능한 값은 여기서 BREAKING_CHANGE로 막아야
-# downstream의 ::int, ::numeric 캐스팅이 안전해진다.
-NUMERIC_STRING_FIELDS = ["rackTotCnt", "parkingBikeTotCnt", "shared"]
+# dbt stg_snapshots.sql에서 ::int로 캐스팅되는 필드 — 정수 문자열만 허용해야 한다.
+INTEGER_STRING_FIELDS = ["rackTotCnt", "parkingBikeTotCnt"]
+# dbt stg_snapshots.sql에서 ::numeric으로 캐스팅되는 필드 — 소수는 허용하되 nan/inf는 차단.
+DECIMAL_STRING_FIELDS = ["shared"]
 
 
 class ContractResult(str, Enum):
     VALID = "VALID"
     ADDITIVE_CHANGE = "ADDITIVE_CHANGE"
     BREAKING_CHANGE = "BREAKING_CHANGE"
+
+
+def _parse_finite_float(v: str) -> float:
+    """숫자로 파싱하고, 유한한 값(nan/inf가 아님)인지 확인한다.
+    실패 시 ValueError를 던진다 (Pydantic field_validator가 그대로 잡아 처리)."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        raise ValueError(f"'{v}'는 숫자로 파싱할 수 없습니다")
+    if not math.isfinite(f):
+        raise ValueError(f"'{v}'는 유한하지 않은 값입니다 (nan/inf 불가)")
+    return f
 
 
 class SeoulBikeStationContract(BaseModel):
@@ -57,35 +72,37 @@ class SeoulBikeStationContract(BaseModel):
     stationName: str
     stationLatitude: float | str   # 정상 좌표(float) 또는 미배정 상태("0", str) 둘 다 유효한 표현
     stationLongitude: float | str  # 실제 값의 타당성(0인지 아닌지)은 dbt quarantine의 "missing_coordinates"가 담당
-    rackTotCnt: str
-    parkingBikeTotCnt: str
-    shared: str
+    rackTotCnt: str    # dbt에서 ::int로 캐스팅됨
+    parkingBikeTotCnt: str  # dbt에서 ::int로 캐스팅됨
+    shared: str  # dbt에서 ::numeric으로 캐스팅됨
 
-    @field_validator("rackTotCnt", "parkingBikeTotCnt", "shared")
+    @field_validator("rackTotCnt", "parkingBikeTotCnt")
     @classmethod
-    def must_be_numeric_string(cls, v: str, info) -> str:
+    def must_be_integer_string(cls, v: str) -> str:
         # 빈 문자열은 quarantine.quarantine_snapshots의 missing_or_zero_rack_total 등
         # 기존 "값이 없다" 카테고리가 담당하는 알려진 케이스다 (실제 fixture에서 재현 확인,
-        # ST-81 사례). Contract는 이걸 통과시키고, "unknown", "abc" 같은 진짜 예상 밖의
-        # 파싱 불가능한 값만 차단한다.
+        # ST-81 사례).
         if v == "":
             return v
-        try:
-            float(v)
-        except (TypeError, ValueError):
-            raise ValueError(f"'{v}'는 숫자로 파싱할 수 없는 문자열입니다 (numeric-string이어야 함)")
+        f = _parse_finite_float(v)
+        if f != int(f):
+            raise ValueError(f"'{v}'는 정수가 아닙니다 (dbt에서 ::int로 캐스팅되는 필드)")
+        return v
+
+    @field_validator("shared")
+    @classmethod
+    def must_be_finite_decimal_string(cls, v: str) -> str:
+        if v == "":
+            return v
+        _parse_finite_float(v)
         return v
 
     @field_validator("stationLatitude", "stationLongitude")
     @classmethod
-    def coordinate_str_must_be_numeric(cls, v: float | str) -> float | str:
-        # float로 온 경우는 이미 유효한 숫자다. str로 온 경우("0" 같은 미배정 표현)만
-        # 검증한다 — "hello" 같은 값이 str 경로로 몰래 통과하는 것을 막는다.
-        if isinstance(v, str):
-            try:
-                float(v)
-            except (TypeError, ValueError):
-                raise ValueError(f"'{v}'는 숫자로 파싱할 수 없는 좌표 문자열입니다")
+    def coordinate_must_be_finite_numeric(cls, v: float | str) -> float | str:
+        # float로 온 경우(정상 좌표)도, str로 온 경우("0" 미배정 표현)도
+        # 전부 유한한 값이어야 한다 — nan/inf는 ::numeric 캐스팅을 깨뜨린다.
+        _parse_finite_float(str(v))
         return v
 
 
@@ -117,7 +134,7 @@ def validate_station(payload: dict[str, Any]) -> tuple[ContractResult, SeoulBike
         field_name = ".".join(str(p) for p in first["loc"]) if first["loc"] else None
 
         # missing(필드 자체가 없음)과 none은 Pydantic이 서로 다른 error type으로 구분해준다.
-        # numeric-string 파싱 실패(우리가 추가한 field_validator)는 'value_error' 타입으로 온다.
+        # 숫자/정수/유한성 파싱 실패(우리가 추가한 field_validator)는 'value_error' 타입으로 온다.
         if first["type"] == "missing":
             violation_type = "MISSING_FIELD"
         elif "none" in first["type"] or first.get("input") is None:

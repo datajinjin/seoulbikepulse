@@ -9,17 +9,19 @@ Kafka Consumer — 실시간 재고 고갈(자전거 0대 지속) 탐지.
     같은 대여소가 연속 N회(기본 3회) 관측에서 parkingBikeTotCnt == 0 이면
     '재고 고갈'로 판단해 알림을 적재한다.
 
-주의(수정 이력): 초기 버전은 두 가지 결함이 있었다.
-    1. consecutive_zero 상태가 Python 프로세스 메모리(defaultdict)에만 있어,
-       consumer가 재시작되면 "몇 번 연속 0이었는지" 카운트가 사라졌다.
-    2. ops.realtime_alerts의 UNIQUE (alert_type, station_id, detected_at)가
-       detected_at=now()로 매번 다른 값이 들어가 사실상 중복 방지 역할을
-       하지 못했다. DB write 성공 후 offset commit 전에 죽으면 재처리 시
-       또 다른 timestamp로 중복 alert가 쌓일 수 있었다.
-지금은 두 상태(연속 카운트, 마지막 알림을 보낸 연속 구간의 시작 시각) 모두
-ops.stockout_state 테이블에 저장해 consumer 재시작에도 살아남고, alert의
-유니크 키를 "이 연속 관측 구간이 시작된 시각"으로 삼아 같은 구간에 대해
-중복 alert가 절대 생기지 않도록 했다.
+주의(수정 이력, 2차): 이전 버전은 state update(upsert_state)와 alert insert가
+각각 별도 트랜잭션(각자 conn.commit())으로 분리되어 있었다. state가 커밋된
+직후, alert가 insert되기 전에 consumer가 죽으면:
+    - 재시작 후 Kafka는 offset이 커밋 안 됐으니 같은 메시지를 재전달한다
+    - 그런데 DB에는 이미 count=3이 있어 count가 4로 넘어간다
+    - `count == threshold`(정확히 일치)였기 때문에 4는 3과 다르므로
+      조건을 다시는 만족시키지 못해 이 alert는 영원히 유실된다
+지금은 (1) state update와 alert insert를 하나의 트랜잭션으로 묶어 원자적으로
+처리하고, (2) `count == threshold`를 `count >= threshold`로 바꿔 혹시 카운트가
+threshold를 건너뛰어도 다음 관측에서 다시 조건을 만족하도록 했다. 다만 이것도
+"메시지 자체를 완전히 놓치는" 극단적 케이스까지 막지는 못한다 — 완전한
+exactly-once를 위해서는 (station_id, polled_at) 단위의 처리 이력 테이블이
+추가로 필요하며, 이는 README의 Future Improvements에 명시했다.
 """
 from __future__ import annotations
 
@@ -44,7 +46,9 @@ def get_state(conn, station_id: str) -> tuple[int, str | None]:
     return row[0], row[1]
 
 
-def upsert_state(conn, station_id: str, count: int, streak_started_at: str | None) -> None:
+def _upsert_state_no_commit(conn, station_id: str, count: int, streak_started_at: str | None) -> None:
+    """커밋하지 않는 내부 버전. 호출부에서 alert insert와 함께 하나의
+    트랜잭션으로 묶어 원자적으로 커밋해야 한다."""
     with conn.cursor() as cur:
         cur.execute(
             """INSERT INTO ops.stockout_state (station_id, consecutive_zero_count, streak_started_at, updated_at)
@@ -55,13 +59,11 @@ def upsert_state(conn, station_id: str, count: int, streak_started_at: str | Non
                    updated_at = now()""",
             (station_id, count, streak_started_at),
         )
-    conn.commit()
 
 
-def insert_alert(conn, station_id: str, detail: str, streak_started_at: str) -> None:
-    """유니크 키를 '이 연속 관측 구간이 시작된 시각'으로 고정한다.
-    같은 구간(streak_started_at)에 대해 여러 번 시도해도(재처리 포함),
-    ON CONFLICT가 실제로 중복을 막는다 — now()를 쓰지 않기 때문이다."""
+def _insert_alert_no_commit(conn, station_id: str, detail: str, streak_started_at: str) -> None:
+    """커밋하지 않는 내부 버전. 유니크 키를 '연속 구간이 시작된 시각'으로
+    고정해, 같은 구간에 대해 여러 번 시도해도(재처리 포함) 중복을 막는다."""
     with conn.cursor() as cur:
         cur.execute(
             """INSERT INTO ops.realtime_alerts (alert_type, station_id, detail, detected_at)
@@ -69,7 +71,23 @@ def insert_alert(conn, station_id: str, detail: str, streak_started_at: str) -> 
                ON CONFLICT (alert_type, station_id, detected_at) DO NOTHING""",
             (station_id, detail, streak_started_at),
         )
-    conn.commit()
+
+
+def update_state_and_maybe_alert(
+    conn, station_id: str, count: int, streak_started_at: str | None,
+    threshold: int, detail: str | None,
+) -> None:
+    """state update와(필요시) alert insert를 하나의 트랜잭션으로 묶어 커밋한다.
+    이 함수 도중 죽으면 둘 다 반영 안 된 상태로 롤백되므로, 재처리 시
+    "state만 있고 alert는 없는" 불일치 상태가 생기지 않는다."""
+    try:
+        _upsert_state_no_commit(conn, station_id, count, streak_started_at)
+        if count >= threshold and detail is not None:
+            _insert_alert_no_commit(conn, station_id, detail, streak_started_at)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def main():
@@ -111,18 +129,21 @@ def main():
                 # 이번이 연속 구간의 첫 관측 -> 이 시각을 구간의 시작으로 고정한다.
                 streak_started_at = polled_at
             count += 1
-            upsert_state(conn, station_id, count, streak_started_at)
 
-            if count == args.threshold:
-                insert_alert(
-                    conn, station_id,
-                    f"{args.threshold}회 연속 자전거 0대 관측 (구간 시작: {streak_started_at})",
-                    streak_started_at,
-                )
+            # count == threshold가 아니라 >= threshold: 트랜잭션 실패 등으로
+            # 이 시점을 한 번 놓쳐도, 다음 관측(count가 threshold를 넘은 상태)에서
+            # 여전히 alert 조건을 만족시켜 완전히 유실되지 않는다.
+            detail = None
+            if count >= args.threshold:
+                detail = f"{args.threshold}회 연속 자전거 0대 관측 (구간 시작: {streak_started_at})"
+
+            update_state_and_maybe_alert(conn, station_id, count, streak_started_at, args.threshold, detail)
+
+            if detail is not None:
                 print(f"[ALERT] out_of_bikes station={station_id} streak_started_at={streak_started_at}")
         else:
             if count > 0:
-                upsert_state(conn, station_id, 0, None)
+                update_state_and_maybe_alert(conn, station_id, 0, None, args.threshold, None)
 
         consumer.commit()
 
