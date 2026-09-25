@@ -25,6 +25,7 @@ x-airflow-common: &airflow-common
     - ./data:/opt/seoulbikepulse/data
     - ./monitoring:/opt/seoulbikepulse/monitoring
     - ./tests:/opt/seoulbikepulse/tests
+    - ./kafka:/opt/seoulbikepulse/kafka        
     - airflow_logs:/opt/airflow/logs
     - ./pyproject.toml:/opt/seoulbikepulse/pyproject.toml
   depends_on:

@@ -9,6 +9,13 @@
 이 프로젝트에서는 네트워크가 제한된 환경(샌드박스)에서도 파이프라인 로직을 검증할 수 있도록
 TEST_MODE(로컬 fixture 사용)를 지원한다. 실제 운영/로컬 PC에서는 TEST_MODE=False로 실행하면
 진짜 API를 호출한다.
+
+주의(수정 이력): fetch_all_stations()는 초기 버전에서 row 목록만 반환하고
+list_total_count(API가 스스로 보고하는 전체 대여소 수)는 버렸다. 그 결과
+freshness_check.py가 "그 시간이 존재하는가"만 확인할 수 있었고, 2,734건 중
+70건만 들어와도 "정상"으로 판정하는 partial snapshot 탐지 불가 문제가 있었다.
+지금은 (row 목록, list_total_count) 튜플을 반환해 completeness 검증이
+가능하도록 했다.
 """
 from __future__ import annotations
 
@@ -63,8 +70,9 @@ def _check_result_code(result: dict[str, Any]) -> None:
     raise SeoulBikeAPIError(f"{code}: {messages.get(code, result.get('MESSAGE', 'Unknown error'))}")
 
 
-def fetch_page(api_key: str, start: int, end: int, timeout: int = 10) -> list[dict]:
-    """실제 API를 호출해 [start, end] 범위의 대여소 정보를 가져온다."""
+def fetch_page(api_key: str, start: int, end: int, timeout: int = 10) -> tuple[list[dict], int]:
+    """실제 API를 호출해 [start, end] 범위의 대여소 정보를 가져온다.
+    반환값: (해당 페이지의 row 목록, API가 보고하는 전체 대여소 수 list_total_count)"""
     url = f"{API_BASE}/{api_key}/json/bikeList/{start}/{end}/"
     try:
         with urllib.request.urlopen(url, timeout=timeout) as res:
@@ -79,44 +87,52 @@ def fetch_page(api_key: str, start: int, end: int, timeout: int = 10) -> list[di
         raise SeoulBikeAPIError(f"예상치 못한 응답 형식: {body}")
 
     _check_result_code(payload["RESULT"])
-    return payload.get("row", [])
+    return payload.get("row", []), payload.get("list_total_count", 0)
 
 
-def fetch_page_fixture(start: int, end: int) -> list[dict]:
+def fetch_page_fixture(start: int, end: int) -> tuple[list[dict], int]:
     """TEST_MODE용: 로컬 fixture 파일을 읽어 실제 API 응답과 동일한 구조를 재현한다.
-    fixture는 docs/api_sample_response.md에 기록된 실제 필드 스펙을 기준으로 작성되었다."""
+    반환값: (해당 페이지의 row 목록, list_total_count)"""
     with FIXTURE_PATH.open("r", encoding="utf-8") as f:
         body = json.load(f)
-    rows = body["rentBikeStatus"]["row"]
-    return rows[max(start - 1, 0):end]
+    all_rows = body["rentBikeStatus"]["row"]
+    total_count = body["rentBikeStatus"].get("list_total_count", len(all_rows))
+    rows = all_rows[max(start - 1, 0):end]
+    return rows, total_count
 
 
-def fetch_all_stations(api_key: str | None = None, test_mode: bool | None = None) -> list[dict]:
+def fetch_all_stations(
+    api_key: str | None = None, test_mode: bool | None = None,
+) -> tuple[list[dict], int]:
     """전체 대여소 목록을 페이지네이션하며 수집한다 (최대 1,000건씩).
-    test_mode가 None이면 환경변수 BIKE_API_TEST_MODE로 판단한다 (기본 True — 안전한 기본값)."""
+    test_mode가 None이면 환경변수 BIKE_API_TEST_MODE로 판단한다 (기본 True — 안전한 기본값).
+
+    반환값: (수집한 전체 row 목록, API가 보고하는 list_total_count)
+    """
     if test_mode is None:
         test_mode = os.environ.get("BIKE_API_TEST_MODE", "true").lower() != "false"
 
     all_rows: list[dict] = []
+    list_total_count = 0
     start, end = 1, PAGE_SIZE
     while True:
         if test_mode:
-            rows = fetch_page_fixture(start, end)
+            rows, list_total_count = fetch_page_fixture(start, end)
         else:
             if not api_key:
                 raise SeoulBikeAPIError("실제 API 호출에는 --api-key가 필요합니다.")
-            rows = fetch_page(api_key, start, end)
-            time.sleep(0.3)  # 과도한 연속 호출로 인한 서버 부하 방지 (자체 레이트리밋)
+            rows, list_total_count = fetch_page(api_key, start, end)
+            time.sleep(0.3)
 
         all_rows.extend(rows)
         if len(rows) < PAGE_SIZE:
             break
         start += PAGE_SIZE
         end += PAGE_SIZE
-        if start > 5000:  # 안전장치: 예상 대여소 수(약 3,000개소)를 크게 초과하면 중단
+        if start > 5000:
             break
 
-    return all_rows
+    return all_rows, list_total_count
 
 
 if __name__ == "__main__":
@@ -127,7 +143,7 @@ if __name__ == "__main__":
     parser.add_argument("--live", action="store_true", help="실제 API 호출 (기본은 fixture 사용)")
     args = parser.parse_args()
 
-    stations = fetch_all_stations(api_key=args.api_key, test_mode=not args.live)
-    print(f"[seoul_bike_client] fetched {len(stations)} stations (live={args.live})")
+    stations, list_total_count = fetch_all_stations(api_key=args.api_key, test_mode=not args.live)
+    print(f"[seoul_bike_client] fetched {len(stations)} stations (list_total_count={list_total_count}, live={args.live})")
     if stations:
         print(json.dumps(stations[0], ensure_ascii=False, indent=2))

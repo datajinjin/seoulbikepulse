@@ -110,7 +110,44 @@ def main():
     )
 
     for i in range(args.iterations):
-        raw_stations = fetch_all_stations(api_key=args.api_key, test_mode=not args.live)
+        raw_stations, list_total_count = fetch_all_stations(api_key=args.api_key, test_mode=not args.live)
+
+        # Batch(collect_snapshot.py)와 동일하게, Kafka로 보내기 전에 계약을 검증한다.
+        contract_result = validate_batch(raw_stations)
+        if contract_result["violation_count"] > 0:
+            print(
+                f"[data_contract] {contract_result['violation_count']}건 계약 위반 발견 "
+                f"(전체 {contract_result['total']}건 중) -> Kafka 미발행, ops.contract_violations에 기록"
+            )
+            if args.dsn:
+                record_violations(args.dsn, pipeline="kafka", violations=contract_result["violations"])
+        if contract_result["additive_fields_seen"]:
+            print(f"[data_contract] 새 필드 발견(ADDITIVE_CHANGE, 통과시킴): {contract_result['additive_fields_seen']}")
+            if args.dsn:
+                record_additive_change(args.dsn, pipeline="kafka", new_fields=contract_result["additive_fields_seen"])
+
+        stations = contract_result["valid_rows"]
+
+        # partial snapshot 탐지 (collect_snapshot.py와 동일한 로직).
+        if list_total_count > 0:
+            received_ratio = len(raw_stations) / list_total_count
+            if received_ratio < 0.9:
+                print(
+                    f"[completeness] 경고: API가 보고한 전체 {list_total_count}건 중 "
+                    f"{len(raw_stations)}건만 수신됨 (비율 {received_ratio:.1%}) -> partial snapshot 의심"
+                )
+
+        # 각 스냅샷이 실제로 폴링된 시각을 명시적으로 채운다.
+        polled_at = datetime.now(timezone.utc).isoformat()
+        for s in stations:
+            s["polled_at"] = polled_at
+            s["list_total_count"] = list_total_count
+
+        for s in stations:
+            producer.send(args.topic, key=s.get("stationId"), value=s)
+        producer.flush()
+        print(f"[producer] iteration={i+1} sent={len(stations)} stations")
+        time.sleep(args.interval_sec)
 
         # Batch(collect_snapshot.py)와 동일하게, Kafka로 보내기 전에 계약을 검증한다.
         # 계약을 위반한 레코드는 Kafka에 발행되지 않는다 — consumer(재고 고갈 탐지)가

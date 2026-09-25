@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS raw.station_snapshots (
     shared_ratio        TEXT,
     polled_at           TIMESTAMPTZ,   -- Airflow가 의도한 논리적 배치 시각(scheduled_for)
     observed_at         TIMESTAMPTZ,   -- API를 실제로 호출한 현재 시각 (live 모드에서만 polled_at과 다를 수 있음)
+    list_total_count    INTEGER,       -- API가 스스로 보고하는 전체 대여소 수 (partial snapshot 완전성 검증용)
     batch_dt            DATE NOT NULL,
     batch_hour          INTEGER NOT NULL,
     loaded_at           TIMESTAMPTZ DEFAULT now()

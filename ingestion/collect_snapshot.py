@@ -145,8 +145,10 @@ def collect_snapshot(
             "호출한 응답을 과거 시각인 것처럼 기록하면 데이터가 위조됩니다."
         )
 
-    raw_stations = fetch_all_stations(api_key=api_key, test_mode=not live)
+    raw_stations, list_total_count = fetch_all_stations(api_key=api_key, test_mode=not live)
 
+    # Data Contract 검증: 다운스트림 가공(시간대 시뮬레이션)보다 먼저 적용한다.
+    # API 응답 그 자체의 구조를 검증하는 것이 목적이라, 시뮬레이션으로 값이 바뀌기 전에 걸러야 한다.
     contract_result = validate_batch(raw_stations)
     if contract_result["violation_count"] > 0:
         print(
@@ -162,6 +164,17 @@ def collect_snapshot(
 
     stations = contract_result["valid_rows"]
 
+    # partial snapshot 탐지: API가 스스로 보고한 전체 개수(list_total_count) 대비
+    # 실제로 계약을 통과한 건수가 크게 부족하면, "그 시간이 존재하는가"만으로는
+    # 알 수 없는 심각한 부분 장애(예: 페이지네이션 중간 실패)일 수 있다.
+    if list_total_count > 0:
+        received_ratio = len(raw_stations) / list_total_count
+        if received_ratio < 0.9:
+            print(
+                f"[completeness] 경고: API가 보고한 전체 {list_total_count}건 중 "
+                f"{len(raw_stations)}건만 수신됨 (비율 {received_ratio:.1%}) -> partial snapshot 의심"
+            )
+
     if not live:
         stations = simulate_hourly_variation(stations, hour, seed=hash(date) % 10_000)
 
@@ -170,13 +183,11 @@ def collect_snapshot(
     with out_path.open("w", encoding="utf-8") as f:
         for s in stations:
             row = dict(s)
-            # polled_at은 하위 호환을 위해 scheduled_for(논리적 시각)를 유지하되,
-            # observed_at을 별도 필드로 명시해 "실제로 언제 API를 호출했는지"를
-            # 항상 함께 남긴다.
             row["polled_at"] = scheduled_for.isoformat()
             row["observed_at"] = observed_at.isoformat()
             row["batch_dt"] = date
             row["batch_hour"] = hour
+            row["list_total_count"] = list_total_count  # completeness 검증을 위해 각 레코드에 함께 기록
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     return out_path

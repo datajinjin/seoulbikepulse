@@ -31,7 +31,7 @@ def load_snapshot(dsn: str, jsonl_path: Path, date: str, hour: int, dag_id: str 
                     r.get("stationId"), r.get("stationName"),
                     r.get("stationLatitude"), r.get("stationLongitude"),
                     r.get("rackTotCnt"), r.get("parkingBikeTotCnt"), r.get("shared"),
-                    r.get("polled_at"), r.get("observed_at"), date, hour,
+                    r.get("polled_at"), r.get("observed_at"), r.get("list_total_count"), date, hour,
                 )
                 for r in rows
             ]
@@ -40,8 +40,9 @@ def load_snapshot(dsn: str, jsonl_path: Path, date: str, hour: int, dag_id: str 
             cur.executemany(
                 """INSERT INTO raw.station_snapshots
                    (station_id, station_name, station_latitude, station_longitude,
-                    rack_total_cnt, parking_bike_cnt, shared_ratio, polled_at, observed_at, batch_dt, batch_hour)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    rack_total_cnt, parking_bike_cnt, shared_ratio, polled_at, observed_at,
+                    list_total_count, batch_dt, batch_hour)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 records,
             )
         conn.commit()
@@ -69,9 +70,6 @@ def main():
     parser.add_argument("--date", required=True)
     parser.add_argument("--hour", type=int, required=True)
     parser.add_argument("--raw-dir", default="./data/raw")
-    # 이전 버전은 이 값이 항상 "seoulbikepulse_batch"로 하드코딩되어 있어,
-    # auto_recover.py가 이 스크립트를 재사용해도 pipeline_runs에는 실제 호출 주체가
-    # 아닌 batch DAG로 기록됐다. --dag-id로 실제 호출 주체를 명시할 수 있게 했다.
     parser.add_argument("--dag-id", default="seoulbikepulse_batch")
     args = parser.parse_args()
 

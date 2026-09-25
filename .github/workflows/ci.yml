@@ -40,11 +40,35 @@ jobs:
       - name: Lint
         run: ruff check ingestion/ data_quality/ kafka/ tests/
 
+      # docker/init.sql은 GRANT ... TO sl_user를 여러 번 실행한다. GitHub Actions의
+      # Postgres 서비스는 postgres 계정만 만들고 sl_user는 만들지 않으므로,
+      # ON_ERROR_STOP=1을 켜기 전에 이 role을 먼저 만들어야 한다 (안 그러면
+      # init.sql 적용 자체가 실패해 CI가 거짓으로 막힌다).
+      - name: Create CI-only sl_user role
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d seoulbikepulse -c "
+          DO \$\$
+          BEGIN
+            IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'sl_user') THEN
+              CREATE ROLE sl_user LOGIN PASSWORD 'sl_pass';
+            END IF;
+          END
+          \$\$;"
+
+      # ON_ERROR_STOP=1: 이전에는 이게 없어서 SQL 문 하나가 실패해도 psql이 계속
+      # 진행하고 마지막 문장만 성공하면 CI가 green으로 끝날 수 있었다.
       - name: Apply schema DDL
-        run: PGPASSWORD=postgres psql -h localhost -U postgres -d seoulbikepulse -f docker/init.sql
+        run: PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d seoulbikepulse -f docker/init.sql
 
       - name: Unit tests (includes Data Contract breaking/additive schema scenarios)
         run: pytest tests/ -v
+
+      # Kafka consumer의 crash/transaction 원자성을 실제로 재현해 증명하는 테스트.
+      # sl_user로 실행해 init.sql의 GRANT가 실제로 적용됐는지도 함께 확인한다.
+      - name: Kafka consumer failure regression tests
+        env:
+          TEST_DSN: "host=localhost dbname=seoulbikepulse user=sl_user password=sl_pass"
+        run: pytest tests/test_kafka_consumer_failure.py -v
 
       - name: Build fixture + generate + load a sample snapshot
         run: |
