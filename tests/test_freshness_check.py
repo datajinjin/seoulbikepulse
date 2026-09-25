@@ -11,7 +11,7 @@ import psycopg
 import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "data_quality"))
-from freshness_check import check_completeness  # noqa: E402
+from freshness_check import check_completeness
 
 TEST_DSN = os.environ.get(
     "TEST_DSN", "host=localhost dbname=seoulbikepulse user=postgres password=postgres"

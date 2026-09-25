@@ -8,7 +8,7 @@ from seoul_bike_client import fetch_all_stations
 
 
 def test_fetch_all_stations_fixture_mode():
-    stations, list_total_count = fetch_all_stations(test_mode=True)
+    stations, _list_total_count = fetch_all_stations(test_mode=True)
     assert len(stations) > 0
     assert "stationId" in stations[0]
 

@@ -23,7 +23,7 @@ import psycopg
 import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "kafka"))
-from consumer_stockout_detection import (  # noqa: E402
+from consumer_stockout_detection import (
     get_state,
     update_state_and_maybe_alert,
 )
@@ -57,7 +57,7 @@ def test_normal_case_commits_state_and_alert_together(conn):
         threshold=3, detail="3회 연속 관측",
     )
 
-    count, streak = get_state(conn, TEST_STATION_ID)
+    count, _streak = get_state(conn, TEST_STATION_ID)
     assert count == 3
 
     with conn.cursor() as cur:
@@ -77,12 +77,14 @@ def test_crash_during_alert_insert_rolls_back_state_too(conn):
     상태가 영구히 남아 count==threshold(또는 >=)를 다시 만족 못 시킬 수 있다.
     """
     # _insert_alert_no_commit이 예외를 던지도록 강제해 "insert 도중 crash"를 재현한다.
-    with patch(
-        "consumer_stockout_detection._insert_alert_no_commit",
-        side_effect=psycopg.errors.OperationalError("simulated crash during alert insert"),
+    with (
+        patch(
+            "consumer_stockout_detection._insert_alert_no_commit",
+            side_effect=psycopg.errors.OperationalError("simulated crash during alert insert"),
+        ),
+        pytest.raises(psycopg.errors.OperationalError),
     ):
-        with pytest.raises(psycopg.errors.OperationalError):
-            update_state_and_maybe_alert(
+        update_state_and_maybe_alert(
                 conn, TEST_STATION_ID, count=3, streak_started_at="2026-09-25T10:00:00+00:00",
                 threshold=3, detail="3회 연속 관측",
             )
@@ -105,12 +107,14 @@ def test_replay_after_crash_recovers_correctly(conn):
     """크래시로 롤백된 이후, 같은 메시지를 다시 처리(replay)하면 정상적으로
     count가 이어지고 alert가 정확히 1건만 생겨야 한다 (중복 없음)."""
     # 1차: crash로 실패 (위 테스트와 동일한 상황)
-    with patch(
-        "consumer_stockout_detection._insert_alert_no_commit",
-        side_effect=psycopg.errors.OperationalError("simulated crash"),
+    with (
+        patch(
+            "consumer_stockout_detection._insert_alert_no_commit",
+            side_effect=psycopg.errors.OperationalError("simulated crash"),
+        ),
+        pytest.raises(psycopg.errors.OperationalError),
     ):
-        with pytest.raises(psycopg.errors.OperationalError):
-            update_state_and_maybe_alert(
+        update_state_and_maybe_alert(
                 conn, TEST_STATION_ID, count=3, streak_started_at="2026-09-25T10:00:00+00:00",
                 threshold=3, detail="3회 연속 관측",
             )
@@ -126,7 +130,7 @@ def test_replay_after_crash_recovers_correctly(conn):
         threshold=3, detail="3회 연속 관측",
     )
 
-    count, streak = get_state(conn, TEST_STATION_ID)
+    count, _streak = get_state(conn, TEST_STATION_ID)
     assert count == 3
 
     with conn.cursor() as cur:
