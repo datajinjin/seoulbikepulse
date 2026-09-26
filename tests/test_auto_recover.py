@@ -12,13 +12,12 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
-from unittest.mock import patch
 
 import psycopg
 import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "data_quality"))
-from auto_recover import main as auto_recover_main  # noqa: E402
+from auto_recover import main as auto_recover_main
 
 TEST_DSN = os.environ.get(
     "TEST_DSN", "host=localhost dbname=seoulbikepulse user=postgres password=postgres"

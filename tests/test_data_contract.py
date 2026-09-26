@@ -189,5 +189,5 @@ def test_zero_coordinate_still_allowed_as_unassigned_marker():
     payload["stationLatitude"] = "0"
     payload["stationLongitude"] = "0"
 
-    result, model, new_fields = validate_station(payload)
+    result, _model, _new_fields = validate_station(payload)
     assert result == ContractResult.VALID
