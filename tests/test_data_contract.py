@@ -157,3 +157,37 @@ def test_nan_coordinate_is_rejected():
         validate_station(payload)
 
     assert exc_info.value.violation_type == "NON_NUMERIC_STRING"
+
+def test_latitude_out_of_realistic_range_is_rejected():
+    """위도가 999999처럼 숫자로는 파싱되지만 현실적으로 불가능한 값이면 차단해야 한다.
+    이게 없으면 '숫자로 파싱 가능하다'는 이유만으로 core까지 흘러가는
+    silent bad data가 될 수 있었다."""
+    payload = dict(VALID_PAYLOAD)
+    payload["stationLatitude"] = 999999.0
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NON_NUMERIC_STRING"
+    assert exc_info.value.field_name == "stationLatitude"
+
+
+def test_longitude_out_of_realistic_range_is_rejected():
+    payload = dict(VALID_PAYLOAD)
+    payload["stationLongitude"] = -999999.0
+
+    with pytest.raises(ContractViolation) as exc_info:
+        validate_station(payload)
+
+    assert exc_info.value.violation_type == "NON_NUMERIC_STRING"
+
+
+def test_zero_coordinate_still_allowed_as_unassigned_marker():
+    """좌표 "0"은 신규 개설 대여소의 미배정 표현으로 알려진 정상 케이스이므로,
+    범위 검증에서 예외로 계속 허용되어야 한다 (quarantine의 missing_coordinates가 담당)."""
+    payload = dict(VALID_PAYLOAD)
+    payload["stationLatitude"] = "0"
+    payload["stationLongitude"] = "0"
+
+    result, model, new_fields = validate_station(payload)
+    assert result == ContractResult.VALID

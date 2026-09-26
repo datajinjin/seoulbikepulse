@@ -97,12 +97,32 @@ class SeoulBikeStationContract(BaseModel):
         _parse_finite_float(v)
         return v
 
-    @field_validator("stationLatitude", "stationLongitude")
+    @field_validator("stationLatitude")
     @classmethod
-    def coordinate_must_be_finite_numeric(cls, v: float | str) -> float | str:
-        # float로 온 경우(정상 좌표)도, str로 온 경우("0" 미배정 표현)도
-        # 전부 유한한 값이어야 한다 — nan/inf는 ::numeric 캐스팅을 깨뜨린다.
-        _parse_finite_float(str(v))
+    def latitude_must_be_realistic_or_unassigned(cls, v: float | str) -> float | str:
+        """위도는 -90~90 범위여야 한다. "0"(미배정 표현)은 예외적으로 허용한다 —
+        docs/api_spec.md에 명시된 대로, 신규 개설 대여소가 좌표 미배정 상태를
+        "0"으로 표현하는 것은 알려진 정상 케이스이고 dbt quarantine의
+        missing_coordinates가 담당하기 때문이다. 하지만 "999999" 같은 값은
+        "0"과 달리 API의 알려진 특성이 아니라 명백한 오류이므로, 숫자로 파싱
+        가능하다는 이유만으로 통과시키면 안 된다 (그렇지 않으면 core까지 조용히
+        흘러들어가는 silent bad data가 된다)."""
+        f = _parse_finite_float(str(v))
+        if f == 0:
+            return v
+        if not (-90 <= f <= 90):
+            raise ValueError(f"'{v}'는 위도로서 현실적인 범위(-90~90)를 벗어났습니다")
+        return v
+
+    @field_validator("stationLongitude")
+    @classmethod
+    def longitude_must_be_realistic_or_unassigned(cls, v: float | str) -> float | str:
+        """경도는 -180~180 범위여야 한다. 나머지 로직은 위도와 동일하다."""
+        f = _parse_finite_float(str(v))
+        if f == 0:
+            return v
+        if not (-180 <= f <= 180):
+            raise ValueError(f"'{v}'는 경도로서 현실적인 범위(-180~180)를 벗어났습니다")
         return v
 
 
